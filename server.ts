@@ -1,12 +1,14 @@
 import express from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
+import { v1Router } from './src/server/routes/v1';
+import { errorHandler } from './src/server/middleware/errorHandler';
 import { handleAiRecommend } from './src/server/aiRecommend';
 
 const app = express();
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 
-// Security hardening
+// Security hardening headers
 app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -20,7 +22,10 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-// API Health route
+// Mount Versioned API Tier
+app.use('/api/v1', v1Router);
+
+// Backwards-compatible legacy routes
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -30,7 +35,6 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// AI Room Recommendation API endpoint
 app.post('/api/ai/recommend', async (req, res, next) => {
   try {
     const result = await handleAiRecommend(req.body);
@@ -43,6 +47,9 @@ app.post('/api/ai/recommend', async (req, res, next) => {
     });
   }
 });
+
+// Central API Error Handler
+app.use(errorHandler);
 
 const isProduction = process.env.NODE_ENV === 'production' || 
   (typeof __filename !== 'undefined' && (__filename.includes('dist') || __filename.endsWith('.cjs')));
@@ -70,17 +77,8 @@ async function bootstrap() {
     });
   }
 
-  // Central error handling middleware
-  app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-    console.error('Server Unhandled Error:', err);
-    res.status(500).json({
-      error: 'Internal Server Error',
-      message: isProduction ? 'An unexpected server error occurred.' : err.message
-    });
-  });
-
   const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Smart Room Scheduler serving on http://localhost:${PORT} [${isProduction ? 'production' : 'development'}]`);
+    console.log(`🚀 Smart Room Scheduler API & Web running on http://localhost:${PORT} [${isProduction ? 'production' : 'development'}]`);
   });
 
   const gracefulShutdown = (signal: string) => {
@@ -99,6 +97,7 @@ async function bootstrap() {
   process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 }
 
-bootstrap().catch((err) => {
-  console.error('Bootstrapping error:', err);
+bootstrap().catch(err => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });
