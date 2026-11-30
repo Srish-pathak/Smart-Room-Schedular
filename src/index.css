@@ -1,200 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  /* Google / Notion / Bookings SaaS Color Palette - Uniform Green Theme */
-  --brand-primary: #10B981;
-  --brand-hover: #059669;
-  --brand-light: #ECFDF5;
-  --brand-border: #A7F3D0;
+  /* Clean University SaaS Aesthetic */
+  --brand-primary: #2563EB;
+  --brand-hover: #1D4ED8;
+  --brand-light: #EFF6FF;
+  --brand-border: #DBEAFE;
   --page-bg: #F8FAFC;
   --card-bg: #FFFFFF;
   --border-color: #E2E8F0;
   --text-dark: #1E293B;
   --text-muted: #64748B;
 
-  --success-color: #10B981;
+  --success-color: #16A34A;
   --warning-color: #F59E0B;
-  --error-color: #EF4444;
+  --error-color: #DC2626;
 
-  /* Mapped Tailwind Indigo / Accent scale to Uniform Green #10B981 */
-  --indigo-50: #ECFDF5;     /* Light Green Background */
-  --indigo-100: #D1FAE5;    /* Soft green background */
-  --indigo-200: #A7F3D0;    /* Light green border/chip */
-  --indigo-300: #6EE7B7;    /* Accent green */
-  --indigo-400: #34D399;    /* Medium green */
-  --indigo-500: #10B981;    /* Primary Brand Green */
-  --indigo-600: #059669;    /* Hover Green */
-  --indigo-700: #047857;    /* Dark Green */
-  --indigo-800: #065F46;    /* Deep Green */
-  --indigo-900: #064E3B;    /* Darkest Green */
-  --indigo-950: #022C22;    /* Shadow */
-
-  --violet-50: #ECFDF5;
-  --violet-100: #D1FAE5;
-  --violet-200: #A7F3D0;
-  --violet-300: #6EE7B7;
-  --violet-400: #34D399;
-  --violet-500: #10B981;
-  --violet-600: #059669;
-  --violet-700: #047857;
-  --violet-800: #065F46;
-  --violet-900: #064E3B;
-  --violet-950: #022C22;
-
-  /* Neutrals mapped to crisp, high-contrast Light Slate / Gray */
-  --slate-50: #1E293B;      /* Primary Text dark */
-  --slate-100: #334155;     /* Secondary Text */
-  --slate-200: #475569;     /* Muted Text */
-  --slate-300: #64748B;     /* Inactive Text */
-  --slate-400: #94A3B8;     /* Subtle border/icon */
-  --slate-500: #10B981;     /* Primary indicator */
-  --slate-600: #059669;     /* Hover primary */
-  --slate-700: #334155;
-  --slate-750: #E2E8F0;     /* Borders */
-  --slate-800: #F1F5F9;     /* Light gray card track */
-  --slate-850: #ECFDF5;     /* Light brand track */
-  --slate-900: #FFFFFF;     /* Cards background */
-  --slate-950: #F8FAFC;     /* Page background */
-
-  --text-main: #1E293B;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  color: #1E293B;
+  background-color: #F8FAFC;
 }
 
-html.dark {
-  /* Dark Mode Overrides */
-  --slate-50: #F8FAFC;      /* High contrast headings */
-  --slate-100: #F1F5F9;     /* Light subtext */
-  --slate-200: #E2E8F0;     /* Secondary text */
-  --slate-300: #CBD5E1;     /* Body text */
-  --slate-400: #94A3B8;     /* Muted text */
-  --slate-500: #10B981;     /* Primary */
-  --slate-600: #059669;     /* Hover */
-  --slate-700: #0F172A;     /* Background dark */
-  --slate-750: #1E293B;     /* Border dark */
-  --slate-800: #1E293B;     /* Muted panel dark */
-  --slate-850: #0F172A;     /* Track dark */
-  --slate-900: #1E293B;     /* Card background dark */
-  --slate-950: #0F172A;     /* Page background dark */
-
-  --indigo-50: #1E293B;
-  --indigo-100: #334155;
-  --indigo-200: #475569;
-  --indigo-300: #64748B;
-  --indigo-400: #34D399;
-  --indigo-500: #10B981;
-  --indigo-600: #059669;
-  --indigo-700: #D1FAE5;
-  --indigo-800: #FFFFFF;
-  --indigo-900: #FFFFFF;
-  --indigo-950: #FFFFFF;
-
-  --violet-50: #1E293B;
-  --violet-100: #334155;
-  --violet-200: #475569;
-  --violet-300: #64748B;
-  --violet-400: #34D399;
-  --violet-500: #10B981;
-  --violet-600: #059669;
-  --violet-700: #D1FAE5;
-  --violet-800: #FFFFFF;
-  --violet-900: #FFFFFF;
-  --violet-950: #FFFFFF;
-
-  --text-main: #F1F5F9;
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #F8FAFC;
+  color: #1E293B;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
-  --font-serif: "Playfair Display", Georgia, serif;
-  --font-mono: "JetBrains Mono", monospace;
-
-  --color-indigo-50: var(--indigo-50);
-  --color-indigo-100: var(--indigo-100);
-  --color-indigo-200: var(--indigo-200);
-  --color-indigo-305: var(--indigo-300);
-  --color-indigo-300: var(--indigo-300);
-  --color-indigo-400: var(--indigo-400);
-  --color-indigo-500: var(--indigo-500);
-  --color-indigo-600: var(--indigo-600);
-  --color-indigo-700: var(--indigo-700);
-  --color-indigo-800: var(--indigo-800);
-  --color-indigo-900: var(--indigo-900);
-  --color-indigo-950: var(--indigo-950);
-
-  --color-violet-50: var(--violet-50);
-  --color-violet-100: var(--violet-100);
-  --color-violet-200: var(--violet-200);
-  --color-violet-300: var(--violet-300);
-  --color-violet-400: var(--violet-400);
-  --color-violet-500: var(--violet-500);
-  --color-violet-600: var(--violet-600);
-  --color-violet-700: var(--violet-700);
-  --color-violet-800: var(--violet-800);
-  --color-violet-900: var(--violet-900);
-  --color-violet-950: var(--violet-950);
-
-  --color-blue-50: var(--indigo-50);
-  --color-blue-100: var(--indigo-100);
-  --color-blue-200: var(--indigo-200);
-  --color-blue-300: var(--indigo-300);
-  --color-blue-400: var(--indigo-400);
-  --color-blue-500: var(--indigo-500);
-  --color-blue-600: var(--indigo-600);
-  --color-blue-700: var(--indigo-700);
-  --color-blue-800: var(--indigo-800);
-  --color-blue-900: var(--indigo-900);
-  --color-blue-950: var(--indigo-950);
-
-  --color-slate-50: var(--slate-50);
-  --color-slate-100: var(--slate-100);
-  --color-slate-200: var(--slate-200);
-  --color-slate-300: var(--slate-300);
-  --color-slate-400: var(--slate-400);
-  --color-slate-500: var(--slate-500);
-  --color-slate-600: var(--slate-600);
-  --color-slate-700: var(--slate-700);
-  --color-slate-750: var(--slate-750);
-  --color-slate-800: var(--slate-800);
-  --color-slate-850: var(--slate-850);
-  --color-slate-900: var(--slate-900);
-  --color-slate-950: var(--slate-950);
-}
-
-html, body, #root {
-  background-color: var(--slate-950);
-  color: var(--slate-100);
-  font-family: var(--font-sans);
-  min-height: 100vh;
-}
-
-/* Transition for rotation and spins */
-.animate-spin-slow {
-  animation: spin 8s linear infinite;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Custom premium scrollbar */
+/* Custom minimal scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: var(--slate-950);
+  background: #F1F5F9;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--indigo-200);
+  background: #CBD5E1;
   border-radius: 9999px;
-  border: 3px solid var(--slate-950);
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--indigo-300);
+  background: #94A3B8;
 }
