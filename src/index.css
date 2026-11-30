@@ -4,40 +4,40 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Light Theme */
-  --brand-primary: #2563EB;
-  --brand-hover: #1D4ED8;
-  --brand-light: #EFF6FF;
-  --brand-border: #DBEAFE;
-  --page-bg: #F8FAFC;
+  /* Premium University Green Theme */
+  --brand-primary: #218C65;
+  --brand-dark: #163C32;
+  --brand-emerald: #48B987;
+  --brand-mint: #E5F4EC;
+  --page-bg: #F7FAF8;
   --card-bg: #FFFFFF;
-  --border-color: #E2E8F0;
-  --text-dark: #1E293B;
+  --border-color: #DCE8E1;
+  --text-dark: #1F2937;
   --text-muted: #64748B;
 
-  --success-color: #16A34A;
+  --success-color: #218C65;
   --warning-color: #F59E0B;
   --error-color: #DC2626;
 
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  color: #1E293B;
-  background-color: #F8FAFC;
+  color: #1F2937;
+  background-color: #F7FAF8;
 }
 
 .dark {
-  /* Dark Theme */
-  --brand-primary: #3B82F6;
-  --brand-hover: #2563EB;
-  --brand-light: #1E293B;
-  --brand-border: #334155;
-  --page-bg: #0F172A;
-  --card-bg: #1E293B;
-  --border-color: #334155;
-  --text-dark: #F8FAFC;
+  /* Dark Mode matching dark forest tones */
+  --brand-primary: #48B987;
+  --brand-dark: #0F2620;
+  --brand-emerald: #48B987;
+  --brand-mint: #163C32;
+  --page-bg: #0C1E19;
+  --card-bg: #132D26;
+  --border-color: #1D453B;
+  --text-dark: #F7FAF8;
   --text-muted: #94A3B8;
 
-  color: #F8FAFC;
-  background-color: #0F172A;
+  color: #F7FAF8;
+  background-color: #0C1E19;
 }
 
 body {
@@ -65,9 +65,9 @@ body {
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: #1D453B;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #48B987;
 }

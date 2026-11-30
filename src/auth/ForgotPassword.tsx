@@ -82,15 +82,15 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl border border-indigo-100 dark:border-indigo-950/30 bg-indigo-50/40 dark:bg-indigo-950/10 text-indigo-900 dark:text-indigo-400 space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-indigo-700 dark:text-indigo-300">📬 Not receiving recovery mail?</h4>
+          <div className="p-4 rounded-2xl border border-[#DCE8E1] dark:border-emerald-950/30 bg-[#E5F4EC]/60 dark:bg-emerald-950/20 text-[#163C32] dark:text-[#48B987] space-y-3">
+            <h4 className="font-bold text-xs uppercase tracking-wider text-[#163C32] dark:text-[#48B987]">📬 Not receiving recovery mail?</h4>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Since this app runs in a sandbox, outbound SMTP limits might delay or prevent email delivery. You can use the instant bypass below to securely log in as <strong>{email}</strong> immediately.
             </p>
             <button
               onClick={handleBypassLogin}
               disabled={loadingBypass}
-              className="w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow"
+              className="w-full py-2.5 px-3 bg-[#218C65] hover:bg-[#163C32] text-white rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
             >
               {loadingBypass ? (
                 <>
@@ -126,7 +126,7 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="e.g. student@iitbhu.ac.in"
                 disabled={loading}
-                className="block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-150"
+                className="block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#DCE8E1] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
               />
             </div>
           </div>
@@ -134,7 +134,7 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-indigo-600/60 text-white rounded-lg text-sm font-semibold shadow-sm hover:shadow transition-all duration-150 flex items-center justify-center gap-2"
+            className="w-full mt-2 py-2.5 px-4 bg-[#218C65] hover:bg-[#163C32] active:bg-[#163C32] disabled:bg-[#218C65]/60 text-white rounded-lg text-sm font-semibold shadow-xs hover:shadow transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <>
@@ -148,10 +148,10 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
         </form>
       )}
 
-      <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80 text-center">
+      <div className="mt-6 pt-5 border-t border-[#DCE8E1] dark:border-slate-800/80 text-center">
         <button
           onClick={onSwitchToLogin}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors duration-150"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#218C65] dark:text-[#48B987] hover:underline transition-colors duration-150 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Sign In portal</span>

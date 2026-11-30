@@ -108,7 +108,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
         {activeSection === 'rooms' && (
           <button
             onClick={() => setShowAddRoomModal(true)}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            className="px-4 py-2 bg-[#218C65] hover:bg-[#163C32] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>Add Room</span>
@@ -117,7 +117,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
       </div>
 
       {/* 3 Simple Sections Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl shadow-xs transition-colors">
+      <div className="flex border-b border-[#DCE8E1] dark:border-slate-800 gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl shadow-xs transition-colors">
         {[
           { id: 'overview' as const, label: 'Overview' },
           { id: 'rooms' as const, label: 'Manage Rooms' },
@@ -130,8 +130,8 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
               onClick={() => setActiveSection(sec.id)}
               className={`flex-1 py-2 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-[#218C65] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-[#E5F4EC]/50 dark:hover:bg-slate-800'
               }`}
             >
               {sec.label}
@@ -144,19 +144,19 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
       {activeSection === 'overview' && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-xs transition-colors">
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 space-y-1 shadow-xs transition-colors">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Rooms</span>
               <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{totalRooms}</p>
             </div>
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-xs transition-colors">
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 space-y-1 shadow-xs transition-colors">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Active Operational</span>
-              <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{activeRooms}</p>
+              <p className="text-2xl font-bold text-[#218C65] dark:text-[#48B987]">{activeRooms}</p>
             </div>
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-xs transition-colors">
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 space-y-1 shadow-xs transition-colors">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Confirmed Bookings</span>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{confirmedBookings}</p>
+              <p className="text-2xl font-bold text-[#218C65] dark:text-[#48B987]">{confirmedBookings}</p>
             </div>
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-xs transition-colors">
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 space-y-1 shadow-xs transition-colors">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Reservations</span>
               <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{totalBookings}</p>
             </div>
@@ -358,7 +358,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl"
+                  className="px-4 py-2 bg-[#218C65] hover:bg-[#163C32] text-white font-semibold rounded-xl cursor-pointer"
                 >
                   Create Room
                 </button>

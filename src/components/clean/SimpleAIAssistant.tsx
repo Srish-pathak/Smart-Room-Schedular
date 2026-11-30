@@ -96,7 +96,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
     <div className="space-y-6 max-w-3xl mx-auto pb-12">
       {/* Header */}
       <div className="text-center space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-1 border border-blue-200 dark:border-blue-800">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F4EC] dark:bg-emerald-950/60 text-[#218C65] dark:text-[#48B987] text-xs font-semibold mb-1 border border-[#DCE8E1] dark:border-emerald-800">
           <Sparkles className="w-3.5 h-3.5" />
           <span>AI Room Assistant</span>
         </div>
@@ -105,7 +105,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
       </div>
 
       {/* Input Box Card */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
         <div className="relative">
           <textarea
             rows={3}
@@ -118,7 +118,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
                 handleQuery();
               }
             }}
-            className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500 resize-none transition-all"
+            className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-[#DCE8E1] dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] resize-none transition-all"
           />
         </div>
 
@@ -133,7 +133,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
                 setPrompt(example);
                 handleQuery(example);
               }}
-              className="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 hover:text-blue-700 dark:hover:text-blue-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
+              className="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-[#E5F4EC] dark:hover:bg-emerald-950/40 hover:text-[#218C65] dark:hover:text-[#48B987] px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
             >
               "{example}"
             </button>
@@ -144,7 +144,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
           <button
             onClick={() => handleQuery()}
             disabled={isLoading || !prompt.trim()}
-            className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto px-6 py-2.5 bg-[#218C65] hover:bg-[#163C32] disabled:opacity-50 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             {isLoading ? (
               <>
@@ -183,11 +183,11 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
               return (
                 <div
                   key={r.id || idx}
-                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:border-blue-300 dark:hover:border-blue-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="bg-white dark:bg-slate-900 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 p-5 shadow-xs hover:border-[#218C65]/50 dark:hover:border-emerald-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-semibold bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-semibold bg-[#E5F4EC] dark:bg-emerald-950 text-[#218C65] dark:text-[#48B987] border border-[#DCE8E1] dark:border-emerald-800 px-2 py-0.5 rounded-full">
                         {rec.matchTier}
                       </span>
                       <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-base">{r.name}</h3>
@@ -215,7 +215,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
                   <div className="shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
                     <button
                       onClick={() => onBookRoom(r)}
-                      className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full sm:w-auto px-5 py-2.5 bg-[#218C65] hover:bg-[#163C32] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <span>Book This Room</span>
                       <ArrowRight className="w-3.5 h-3.5" />

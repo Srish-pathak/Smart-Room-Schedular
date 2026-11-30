@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Clock, Users, Building, Filter, RotateCcw, CheckCircle2, XCircle } from 'lucide-react';
+import { Calendar, Clock, Users, Building, Filter, RotateCcw } from 'lucide-react';
 import { Room } from '../../types';
 
 interface FindRoomPageProps {
@@ -57,17 +57,17 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Find a Room</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">Filter by date, time, and capacity to find an available space.</p>
+        <h1 className="text-2xl font-bold text-[#163C32] dark:text-[#E5F4EC] tracking-tight">Find a Room</h1>
+        <p className="text-sm text-[#64748B] dark:text-[#94A3B8] mt-0.5">Filter by date, time, and capacity to find an available space.</p>
       </div>
 
       {/* Filter Bar */}
-      <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 md:p-5 shadow-xs transition-colors">
+      <section className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#DCE8E1] dark:border-[#1D453B] p-4 md:p-5 shadow-xs transition-colors">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {/* Date */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC] flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#218C65]" />
               <span>Date</span>
             </label>
             <input
@@ -75,48 +75,48 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
               value={date}
               min={todayStr}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
             />
           </div>
 
           {/* Start Time */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#218C65]" />
               <span>Start Time</span>
             </label>
             <input
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
             />
           </div>
 
           {/* End Time */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#218C65]" />
               <span>End Time</span>
             </label>
             <input
               type="time"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
             />
           </div>
 
           {/* Capacity */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC] flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[#218C65]" />
               <span>Min. Capacity</span>
             </label>
             <select
               value={minCapacity}
               onChange={(e) => setMinCapacity(Number(e.target.value))}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
             >
               <option value={1}>Any capacity</option>
               <option value={10}>10+ people</option>
@@ -128,14 +128,14 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
 
           {/* Building */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Building className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC] flex items-center gap-1.5">
+              <Building className="w-3.5 h-3.5 text-[#218C65]" />
               <span>Building</span>
             </label>
             <select
               value={selectedBuilding}
               onChange={(e) => setSelectedBuilding(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
             >
               <option value="all">All Buildings</option>
               {buildings.map((b) => (
@@ -145,11 +145,11 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
           </div>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-3 pt-3 border-t border-[#DCE8E1] dark:border-[#1D453B] flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8]">
           <span>Showing <strong>{filteredRooms.length}</strong> available spaces</span>
           <button
             onClick={handleResetFilters}
-            className="flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+            className="flex items-center gap-1 text-[#218C65] hover:text-[#163C32] dark:text-[#48B987] transition-colors cursor-pointer font-semibold"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset filters</span>
@@ -157,7 +157,7 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
         </div>
       </section>
 
-      {/* Room Cards Grid */}
+      {/* Room Cards Grid (2 cols on desktop, 1 col on mobile) */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filteredRooms.map((room) => {
           const isAvailable = room.status === 'available' || !room.status;
@@ -166,11 +166,11 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
           return (
             <div
               key={room.id}
-              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm transition-all flex flex-col justify-between"
+              className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#DCE8E1] dark:border-[#1D453B] overflow-hidden shadow-xs hover:border-[#218C65] transition-all flex flex-col justify-between"
             >
               <div>
                 {/* Room Photo */}
-                <div className="h-44 w-full bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
+                <div className="h-44 w-full bg-[#E5F4EC] dark:bg-[#0C1E19] relative overflow-hidden">
                   <img
                     src={room.image || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=800'}
                     alt={room.name}
@@ -180,12 +180,12 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
                   {/* Status Badge */}
                   <div className="absolute top-3 right-3">
                     {isAvailable ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 dark:bg-slate-900/90 text-emerald-700 dark:text-emerald-400 shadow-xs border border-emerald-100 dark:border-emerald-800">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-white/95 dark:bg-[#132D26]/90 text-[#163C32] dark:text-[#48B987] shadow-xs border border-[#DCE8E1] dark:border-[#1D453B]">
+                        <span className="w-2 h-2 rounded-full bg-[#48B987] animate-pulse" />
                         Available
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 dark:bg-slate-900/90 text-amber-700 dark:text-amber-400 shadow-xs border border-amber-100 dark:border-amber-800">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-white/95 dark:bg-[#132D26]/90 text-amber-700 dark:text-amber-400 shadow-xs border border-amber-200">
                         <span className="w-2 h-2 rounded-full bg-amber-500" />
                         Maintenance
                       </span>
@@ -194,8 +194,8 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
 
                   {/* Capacity Tag */}
                   <div className="absolute bottom-3 left-3">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900/80 text-white backdrop-blur-xs">
-                      <Users className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#163C32]/90 text-white backdrop-blur-xs">
+                      <Users className="w-3.5 h-3.5 text-[#48B987]" />
                       {room.capacity} seats
                     </span>
                   </div>
@@ -204,18 +204,18 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
                 {/* Content */}
                 <div className="p-5 space-y-3">
                   <div>
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">{room.name}</h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <h2 className="text-base font-bold text-[#163C32] dark:text-[#E5F4EC] leading-snug">{room.name}</h2>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
                       {room.building || 'Main Campus'} {room.floor ? `• Floor ${room.floor}` : ''}
                     </p>
                   </div>
 
-                  {/* 3-4 Key Amenities */}
+                  {/* 3-4 Key Amenities in Light Mint Tags */}
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {keyAmenities.map((am, idx) => (
                       <span
                         key={idx}
-                        className="text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md"
+                        className="text-[11px] font-semibold bg-[#E5F4EC] dark:bg-[#163C32] text-[#163C32] dark:text-[#48B987] px-2.5 py-0.5 rounded-md border border-[#DCE8E1] dark:border-[#1D453B]"
                       >
                         {am}
                       </span>
@@ -225,10 +225,10 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 mt-2 flex items-center gap-3">
+              <div className="p-5 pt-0 border-t border-[#DCE8E1] dark:border-[#1D453B] mt-2 flex items-center gap-3">
                 <button
                   onClick={() => onViewRoomDetails(room)}
-                  className="flex-1 py-2 px-3 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer text-center"
+                  className="flex-1 py-2 px-3 text-xs font-semibold text-[#218C65] dark:text-[#48B987] bg-white dark:bg-[#132D26] hover:bg-[#E5F4EC]/60 border border-[#218C65] dark:border-[#48B987] rounded-xl transition-colors cursor-pointer text-center"
                 >
                   View Details
                 </button>
@@ -239,13 +239,13 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
                     endTime: `${date}T${endTime}:00`
                   })}
                   disabled={!isAvailable}
-                  className={`flex-1 py-2 px-3 text-xs font-medium rounded-xl transition-colors cursor-pointer text-center ${
+                  className={`flex-1 py-2 px-3 text-xs font-semibold rounded-xl transition-colors cursor-pointer text-center ${
                     isAvailable
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                      ? 'bg-[#218C65] hover:bg-[#163C32] text-white shadow-xs'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
                   }`}
                 >
-                  Book Room
+                  Book Now
                 </button>
               </div>
             </div>
@@ -255,15 +255,15 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
 
       {/* Empty State */}
       {filteredRooms.length === 0 && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
-          <Building className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">No rooms match your filters</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            Try lowering the capacity requirement or clearing the building filter to see available options.
+        <div className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#DCE8E1] dark:border-[#1D453B] p-12 text-center space-y-3">
+          <Building className="w-10 h-10 text-[#218C65]/40 mx-auto" />
+          <h3 className="text-base font-bold text-[#163C32] dark:text-[#E5F4EC]">No rooms match your filters</h3>
+          <p className="text-xs text-[#64748B] max-w-sm mx-auto">
+            Try adjusting the minimum capacity or selecting all buildings to discover open spaces.
           </p>
           <button
             onClick={handleResetFilters}
-            className="px-4 py-2 bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs font-medium rounded-xl hover:bg-blue-100 transition-colors"
+            className="px-4 py-2 bg-[#E5F4EC] text-[#218C65] text-xs font-bold rounded-xl hover:bg-[#DCE8E1] transition-colors"
           >
             Reset all filters
           </button>

@@ -185,7 +185,7 @@ export function Register({
                 placeholder="e.g. Ramesh Kumar"
                 required
                 disabled={activeLoading}
-                className="block w-full pl-10 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-150"
+                className="block w-full pl-10 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#DCE8E1] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
               />
             </div>
           </div>
@@ -206,7 +206,7 @@ export function Register({
                 placeholder="e.g. ramesh.kumar@iitbhu.ac.in"
                 required
                 disabled={activeLoading}
-                className="block w-full pl-10 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-150"
+                className="block w-full pl-10 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#DCE8E1] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
               />
             </div>
           </div>
@@ -223,10 +223,10 @@ export function Register({
                   type="button"
                   onClick={() => setRole(r)}
                   disabled={activeLoading}
-                  className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-all duration-150 ${
+                  className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-all duration-150 cursor-pointer ${
                     mappedRole === r
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      ? 'bg-[#218C65] border-[#218C65] text-white shadow-xs'
+                      : 'bg-white dark:bg-slate-900 border-[#DCE8E1] dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#E5F4EC]/60 dark:hover:bg-slate-800'
                   }`}
                 >
                   {r}
@@ -251,12 +251,12 @@ export function Register({
                 placeholder="Minimum 8 characters"
                 required
                 disabled={activeLoading}
-                className="block w-full pl-10 pr-10 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-150"
+                className="block w-full pl-10 pr-10 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#DCE8E1] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -295,12 +295,12 @@ export function Register({
                 placeholder="Repeat password"
                 required
                 disabled={activeLoading}
-                className="block w-full pl-10 pr-10 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-150"
+                className="block w-full pl-10 pr-10 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#DCE8E1] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -310,7 +310,7 @@ export function Register({
           <button
             type="submit"
             disabled={activeLoading}
-            className="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-indigo-600/60 text-white rounded-lg text-sm font-semibold shadow-sm hover:shadow transition-all duration-150 flex items-center justify-center gap-2"
+            className="w-full mt-2 py-2.5 px-4 bg-[#218C65] hover:bg-[#163C32] active:bg-[#163C32] disabled:bg-[#218C65]/60 text-white rounded-lg text-sm font-semibold shadow-xs hover:shadow transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
           >
             {activeLoading ? (
               <>
@@ -325,17 +325,17 @@ export function Register({
           {/* Google Account Option directly after Create Account */}
           <div className="pt-2">
             <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+              <div className="flex-grow border-t border-[#DCE8E1] dark:border-slate-800"></div>
               <span className="flex-shrink mx-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 or sign up with
               </span>
-              <div className="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+              <div className="flex-grow border-t border-[#DCE8E1] dark:border-slate-800"></div>
             </div>
 
             <button
               type="button"
               onClick={onSwitchToLogin}
-              className="w-full mt-1.5 py-2.5 px-4 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 active:bg-slate-200 dark:active:bg-slate-950 text-slate-700 dark:text-slate-200 rounded-lg text-sm font-semibold shadow-sm transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full mt-1.5 py-2.5 px-4 border border-[#DCE8E1] dark:border-slate-800 hover:bg-[#E5F4EC]/50 dark:hover:bg-slate-900 active:bg-[#E5F4EC] dark:active:bg-slate-950 text-slate-700 dark:text-slate-200 rounded-lg text-sm font-semibold shadow-xs transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
             >
               <svg className="w-4 h-4 mr-1 shrink-0" viewBox="0 0 24 24">
                 <path
@@ -361,12 +361,12 @@ export function Register({
         </form>
       )}
 
-      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-center">
+      <div className="mt-5 pt-4 border-t border-[#DCE8E1] dark:border-slate-800/80 text-center">
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Already registered?{' '}
           <button
             onClick={onSwitchToLogin}
-            className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors duration-150"
+            className="font-semibold text-[#218C65] dark:text-[#48B987] hover:underline transition-colors duration-150 cursor-pointer"
           >
             Sign In here
           </button>
