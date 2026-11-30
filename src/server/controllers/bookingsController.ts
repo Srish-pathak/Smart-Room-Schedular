@@ -104,7 +104,7 @@ export const bookingsController = {
         attendeeCount: validated.attendeeCount
       });
 
-      if (result.success === false) {
+      if ('conflict' in result) {
         return res.status(409).json(result.conflict);
       }
 

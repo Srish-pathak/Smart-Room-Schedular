@@ -32,8 +32,9 @@ describe('Concurrency Engine & Booking Mutex', () => {
     expect(successes.length).toBe(1);
     expect(conflicts.length).toBe(4);
 
-    if (!conflicts[0].success) {
-      const conflictData = conflicts[0].conflict;
+    const firstConflict = conflicts[0];
+    if (firstConflict && 'conflict' in firstConflict) {
+      const conflictData = firstConflict.conflict;
       expect(conflictData.code).toBe('BOOKING_CONFLICT');
       expect(conflictData.conflictingBooking.startTime).toBe(startTime);
       expect(conflictData.conflictingBooking.endTime).toBe(endTime);
@@ -96,7 +97,7 @@ describe('Concurrency Engine & Booking Mutex', () => {
     });
 
     expect(overlapping.success).toBe(false);
-    if (!overlapping.success) {
+    if ('conflict' in overlapping) {
       expect(overlapping.conflict.code).toBe('BOOKING_CONFLICT');
       expect(overlapping.conflict.conflictingBooking.title).toBe('Lab Session Alpha');
     }
