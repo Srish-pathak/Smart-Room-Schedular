@@ -267,7 +267,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-[#1E293B] dark:text-slate-100 flex flex-col md:flex-row antialiased transition-colors">
+    <div className="min-h-screen bg-[#F3F7F4] dark:bg-slate-950 text-[#1F2937] dark:text-slate-100 flex flex-col md:flex-row antialiased transition-colors">
       {/* Small Sidebar Navigation on Desktop & Mobile Header/Bar */}
       <SimpleNav
         activeTab={activeTab}

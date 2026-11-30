@@ -91,12 +91,12 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">My Bookings</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">Manage your active reservations and past booking history.</p>
+        <h1 className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] tracking-tight">My Bookings</h1>
+        <p className="text-xs md:text-sm text-[#64748B] dark:text-[#94A3B8] mt-0.5">Manage your active reservations and past booking history.</p>
       </div>
 
       {/* 3 Simple Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl shadow-xs transition-colors">
+      <div className="flex border border-[#E2EAE4] dark:border-[#1D453B] gap-1 bg-white dark:bg-[#132D26] p-1.5 rounded-xl shadow-xs transition-colors">
         {[
           { id: 'upcoming' as const, label: 'Upcoming', count: tabData.upcoming.length },
           { id: 'past' as const, label: 'Past', count: tabData.past.length },
@@ -110,12 +110,12 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
               className={`flex-1 py-2 px-4 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 isActive
                   ? 'bg-[#218C65] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-[#E5F4EC]/50 dark:hover:bg-slate-800'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#163C32] dark:hover:text-slate-200 hover:bg-[#EAF7EF]/50 dark:hover:bg-slate-800'
               }`}
             >
               <span>{tab.label}</span>
               <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                isActive ? 'bg-[#163C32] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                isActive ? 'bg-[#163C32] text-white' : 'bg-[#EAF7EF] dark:bg-slate-800 text-[#218C65] dark:text-slate-400'
               }`}>
                 {tab.count}
               </span>
@@ -140,27 +140,27 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
           return (
             <div
               key={booking.id}
-              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-5 shadow-xs hover:border-[#218C65]/40 hover:shadow-sm transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-base">{roomName}</h3>
+                  <h3 className="font-bold text-[#163C32] dark:text-[#EAF7EF] text-base">{roomName}</h3>
                   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                     (booking.status as any) === 'cancelled' || booking.status === 'Rejected'
                       ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                       : activeTab === 'past'
                       ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                      : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                      : 'bg-[#EAF7EF] text-[#218C65] border border-[#DCEFE5]'
                   }`}>
                     {(booking.status as any) === 'cancelled' || booking.status === 'Rejected' ? 'Cancelled' : activeTab === 'past' ? 'Completed' : 'Confirmed'}
                   </span>
                 </div>
 
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <p className="text-xs font-medium text-[#1F2937] dark:text-[#F3F7F4]">
                   {booking.summary || booking.purpose || 'Reserved Room Session'}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 pt-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#64748B] dark:text-[#94A3B8] pt-1">
                   <div className="flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5 text-[#218C65] dark:text-[#48B987]" />
                     <span>{formattedDate}</span>
@@ -183,7 +183,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
                     href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(booking.summary || 'Room Booking')}&dates=${(booking.startTime || '').replace(/[-:]/g, '').slice(0, 15)}Z/${(booking.endTime || '').replace(/[-:]/g, '').slice(0, 15)}Z&location=${encodeURIComponent(roomName)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2 text-slate-500 dark:text-slate-400 hover:text-[#218C65] dark:hover:text-[#48B987] hover:bg-[#E5F4EC]/60 dark:hover:bg-slate-800 rounded-lg transition-colors border border-[#DCE8E1] dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="p-2 text-slate-500 dark:text-slate-400 hover:text-[#218C65] dark:hover:text-[#48B987] hover:bg-[#EAF7EF]/60 dark:hover:bg-slate-800 rounded-lg transition-colors border border-[#E2EAE4] dark:border-slate-700 bg-white dark:bg-slate-800"
                     title="Add to Google Calendar"
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -205,7 +205,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
         })}
 
         {currentList.length === 0 && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 p-12 text-center space-y-3 transition-colors">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2EAE4] dark:border-slate-800 p-12 text-center space-y-3 transition-colors">
             <Calendar className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">No {activeTab} bookings</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">

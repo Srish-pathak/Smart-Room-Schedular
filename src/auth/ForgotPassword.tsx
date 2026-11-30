@@ -82,7 +82,7 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl border border-[#DCE8E1] dark:border-emerald-950/30 bg-[#E5F4EC]/60 dark:bg-emerald-950/20 text-[#163C32] dark:text-[#48B987] space-y-3">
+          <div className="p-4 rounded-2xl border border-[#E2EAE4] dark:border-emerald-950/30 bg-[#EAF7EF]/60 dark:bg-emerald-950/20 text-[#163C32] dark:text-[#48B987] space-y-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-[#163C32] dark:text-[#48B987]">📬 Not receiving recovery mail?</h4>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Since this app runs in a sandbox, outbound SMTP limits might delay or prevent email delivery. You can use the instant bypass below to securely log in as <strong>{email}</strong> immediately.
@@ -126,7 +126,7 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="e.g. student@iitbhu.ac.in"
                 disabled={loading}
-                className="block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#DCE8E1] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
+                className="block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#E2EAE4] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
               />
             </div>
           </div>
@@ -148,7 +148,7 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
         </form>
       )}
 
-      <div className="mt-6 pt-5 border-t border-[#DCE8E1] dark:border-slate-800/80 text-center">
+      <div className="mt-6 pt-5 border-t border-[#E2EAE4] dark:border-slate-800/80 text-center">
         <button
           onClick={onSwitchToLogin}
           className="inline-flex items-center gap-2 text-xs font-semibold text-[#218C65] dark:text-[#48B987] hover:underline transition-colors duration-150 cursor-pointer"

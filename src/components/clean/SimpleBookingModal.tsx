@@ -133,11 +133,11 @@ export const SimpleBookingModal: React.FC<SimpleBookingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#163C32]/40 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#132D26] rounded-3xl border border-[#DCE8E1] dark:border-[#1D453B] max-w-lg w-full shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 transition-colors">
+      <div className="bg-white dark:bg-[#132D26] rounded-3xl border border-[#E2EAE4] dark:border-[#1D453B] max-w-lg w-full shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 transition-colors">
         {/* Header */}
-        <div className="p-5 border-b border-[#DCE8E1] dark:border-[#1D453B] flex items-center justify-between">
+        <div className="p-5 border-b border-[#E2EAE4] dark:border-[#1D453B] flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-[#163C32] dark:text-[#E5F4EC]">
+            <h2 className="text-base font-bold text-[#163C32] dark:text-[#EAF7EF]">
               {successBooking ? 'Booking Confirmed' : `Reserve ${room.name}`}
             </h2>
             <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
@@ -146,7 +146,7 @@ export const SimpleBookingModal: React.FC<SimpleBookingModalProps> = ({
           </div>
           <button
             onClick={resetForm}
-            className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-[#E5F4EC] dark:hover:bg-[#163C32] transition-colors"
+            className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-[#EAF7EF] dark:hover:bg-[#163C32] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -156,19 +156,19 @@ export const SimpleBookingModal: React.FC<SimpleBookingModalProps> = ({
         <div className="p-6">
           {successBooking ? (
             <div className="text-center space-y-4 py-2">
-              <div className="w-12 h-12 bg-[#E5F4EC] dark:bg-[#163C32] text-[#218C65] dark:text-[#48B987] rounded-full flex items-center justify-center mx-auto border border-[#DCE8E1] dark:border-[#1D453B]">
+              <div className="w-12 h-12 bg-[#EAF7EF] dark:bg-[#163C32] text-[#218C65] dark:text-[#48B987] rounded-full flex items-center justify-center mx-auto border border-[#E2EAE4] dark:border-[#1D453B]">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-[#163C32] dark:text-[#E5F4EC]">Your room has been booked successfully.</h3>
+                <h3 className="text-lg font-bold text-[#163C32] dark:text-[#EAF7EF]">Your room has been booked successfully.</h3>
                 <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">A confirmation has been recorded in the schedule matrix.</p>
               </div>
 
-              <div className="bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-2xl p-4 text-left text-xs space-y-2 text-[#1F2937] dark:text-[#F7FAF8]">
+              <div className="bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-2xl p-4 text-left text-xs space-y-2 text-[#1F2937] dark:text-[#F3F7F4]">
                 <div className="flex justify-between">
                   <span className="text-[#64748B]">Room:</span>
-                  <span className="font-bold text-[#163C32] dark:text-[#E5F4EC]">{room.name}</span>
+                  <span className="font-bold text-[#163C32] dark:text-[#EAF7EF]">{room.name}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#64748B]">Date:</span>
@@ -189,7 +189,7 @@ export const SimpleBookingModal: React.FC<SimpleBookingModalProps> = ({
                   href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${date.replace(/-/g, '')}T${startTime.replace(/:/g, '')}00Z/${date.replace(/-/g, '')}T${endTime.replace(/:/g, '')}00Z&details=${encodeURIComponent(purpose || 'Campus Room Booking')}&location=${encodeURIComponent(room.name)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 py-2 px-3 bg-white dark:bg-[#132D26] hover:bg-[#E5F4EC]/60 border border-[#218C65] rounded-xl text-xs font-semibold text-[#218C65] dark:text-[#48B987] flex items-center justify-center gap-1.5 transition-colors"
+                  className="flex-1 py-2 px-3 bg-white dark:bg-[#132D26] hover:bg-[#EAF7EF]/60 border border-[#218C65] rounded-xl text-xs font-semibold text-[#218C65] dark:text-[#48B987] flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Google Calendar</span>
@@ -232,7 +232,7 @@ export const SimpleBookingModal: React.FC<SimpleBookingModalProps> = ({
                                   setConflictData(null);
                                 }
                               }}
-                              className="px-2.5 py-1 bg-[#E5F4EC] dark:bg-[#163C32] hover:bg-[#DCE8E1] border border-[#DCE8E1] dark:border-[#1D453B] rounded-lg text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC] flex items-center gap-1 transition-colors cursor-pointer"
+                              className="px-2.5 py-1 bg-[#EAF7EF] dark:bg-[#163C32] hover:bg-[#E2EAE4] border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-xs font-semibold text-[#163C32] dark:text-[#EAF7EF] flex items-center gap-1 transition-colors cursor-pointer"
                             >
                               <span>{sr.name}</span>
                               <span className="text-[10px] text-[#218C65]">({sr.capacity} seats)</span>
@@ -254,42 +254,42 @@ export const SimpleBookingModal: React.FC<SimpleBookingModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC]">Date</label>
+                  <label className="text-xs font-semibold text-[#163C32] dark:text-[#EAF7EF]">Date</label>
                   <input
                     type="date"
                     value={date}
                     min={todayStr}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
+                    className="w-full px-3 py-2 bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F3F7F4] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
                     required
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC]">Start Time</label>
+                  <label className="text-xs font-semibold text-[#163C32] dark:text-[#EAF7EF]">Start Time</label>
                   <input
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
+                    className="w-full px-3 py-2 bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F3F7F4] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
                     required
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC]">End Time</label>
+                  <label className="text-xs font-semibold text-[#163C32] dark:text-[#EAF7EF]">End Time</label>
                   <input
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
+                    className="w-full px-3 py-2 bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F3F7F4] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC]">
+                <label className="text-xs font-semibold text-[#163C32] dark:text-[#EAF7EF]">
                   Meeting Title <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -297,13 +297,13 @@ export const SimpleBookingModal: React.FC<SimpleBookingModalProps> = ({
                   placeholder="e.g. AI Research Group Colloquium"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
+                  className="w-full px-3.5 py-2.5 bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F3F7F4] focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
                   required
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#163C32] dark:text-[#E5F4EC]">
+                <label className="text-xs font-semibold text-[#163C32] dark:text-[#EAF7EF]">
                   Purpose <span className="text-[#64748B] font-normal">(optional)</span>
                 </label>
                 <textarea
@@ -311,15 +311,15 @@ export const SimpleBookingModal: React.FC<SimpleBookingModalProps> = ({
                   placeholder="e.g. Weekly departmental sprint and slide review"
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-[#F7FAF8] dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65] resize-none"
+                  className="w-full px-3.5 py-2 bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs text-[#1F2937] dark:text-[#F3F7F4] focus:outline-hidden focus:ring-2 focus:ring-[#218C65] resize-none"
                 />
               </div>
 
-              <div className="pt-3 border-t border-[#DCE8E1] dark:border-[#1D453B] flex items-center justify-end gap-2.5">
+              <div className="pt-3 border-t border-[#E2EAE4] dark:border-[#1D453B] flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#163C32] hover:bg-[#E5F4EC]/60 rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#163C32] hover:bg-[#EAF7EF]/60 rounded-xl transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

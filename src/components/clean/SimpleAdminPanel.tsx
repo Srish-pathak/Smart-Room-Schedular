@@ -101,8 +101,8 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Admin Management</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">Manage campus rooms, availability, and reservations.</p>
+          <h1 className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] tracking-tight">Admin Management</h1>
+          <p className="text-xs md:text-sm text-[#64748B] dark:text-[#94A3B8] mt-0.5">Manage campus rooms, availability, and reservations.</p>
         </div>
 
         {activeSection === 'rooms' && (
@@ -117,7 +117,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
       </div>
 
       {/* 3 Simple Sections Tabs */}
-      <div className="flex border-b border-[#DCE8E1] dark:border-slate-800 gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl shadow-xs transition-colors">
+      <div className="flex border border-[#E2EAE4] dark:border-[#1D453B] gap-1 bg-white dark:bg-[#132D26] p-1.5 rounded-xl shadow-xs transition-colors">
         {[
           { id: 'overview' as const, label: 'Overview' },
           { id: 'rooms' as const, label: 'Manage Rooms' },
@@ -131,7 +131,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
               className={`flex-1 py-2 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 isActive
                   ? 'bg-[#218C65] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-[#E5F4EC]/50 dark:hover:bg-slate-800'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#163C32] dark:hover:text-slate-200 hover:bg-[#EAF7EF]/50 dark:hover:bg-slate-800'
               }`}
             >
               {sec.label}
@@ -144,38 +144,38 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
       {activeSection === 'overview' && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 space-y-1 shadow-xs transition-colors">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Rooms</span>
-              <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{totalRooms}</p>
+            <div className="bg-white dark:bg-[#132D26] p-5 rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] space-y-1 shadow-sm transition-all">
+              <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">Total Rooms</span>
+              <p className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF]">{totalRooms}</p>
             </div>
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 space-y-1 shadow-xs transition-colors">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Active Operational</span>
+            <div className="bg-white dark:bg-[#132D26] p-5 rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] space-y-1 shadow-sm transition-all">
+              <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">Active Operational</span>
               <p className="text-2xl font-bold text-[#218C65] dark:text-[#48B987]">{activeRooms}</p>
             </div>
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 space-y-1 shadow-xs transition-colors">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Confirmed Bookings</span>
+            <div className="bg-white dark:bg-[#132D26] p-5 rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] space-y-1 shadow-sm transition-all">
+              <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">Confirmed Bookings</span>
               <p className="text-2xl font-bold text-[#218C65] dark:text-[#48B987]">{confirmedBookings}</p>
             </div>
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 space-y-1 shadow-xs transition-colors">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Reservations</span>
-              <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{totalBookings}</p>
+            <div className="bg-white dark:bg-[#132D26] p-5 rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] space-y-1 shadow-sm transition-all">
+              <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">Total Reservations</span>
+              <p className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF]">{totalBookings}</p>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 transition-colors">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">System Health & Concurrency Engine</h2>
+          <div className="bg-white dark:bg-[#132D26] p-6 rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] space-y-3 transition-colors shadow-sm">
+            <h2 className="text-sm font-bold text-[#163C32] dark:text-[#EAF7EF]">System Health & Concurrency Engine</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
-                <span className="font-semibold text-slate-800 dark:text-slate-200">Concurrency Locking</span>
-                <p className="text-slate-500 dark:text-slate-400">RoomMutex thread-safe in-memory + GiST DB exclusion</p>
+              <div className="p-3 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl space-y-1">
+                <span className="font-semibold text-[#163C32] dark:text-slate-200">Concurrency Locking</span>
+                <p className="text-[#64748B] dark:text-slate-400">RoomMutex thread-safe in-memory + GiST DB exclusion</p>
               </div>
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
-                <span className="font-semibold text-slate-800 dark:text-slate-200">AI Assistant Engine</span>
-                <p className="text-slate-500 dark:text-slate-400">Google Gemini 2.5 Flash with deterministic fallback</p>
+              <div className="p-3 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl space-y-1">
+                <span className="font-semibold text-[#163C32] dark:text-slate-200">AI Assistant Engine</span>
+                <p className="text-[#64748B] dark:text-slate-400">Google Gemini 2.5 Flash with deterministic fallback</p>
               </div>
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
-                <span className="font-semibold text-slate-800 dark:text-slate-200">Database Synchronization</span>
-                <p className="text-slate-500 dark:text-slate-400">PostgreSQL schema with Row Level Security</p>
+              <div className="p-3 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl space-y-1">
+                <span className="font-semibold text-[#163C32] dark:text-slate-200">Database Synchronization</span>
+                <p className="text-[#64748B] dark:text-slate-400">PostgreSQL schema with Row Level Security</p>
               </div>
             </div>
           </div>

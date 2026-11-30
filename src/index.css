@@ -4,14 +4,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Premium University Green Theme */
+  /* Premium Light Green & White University Theme */
+  --page-bg: #F3F7F4;
+  --sidebar-bg: #FFFFFF;
+  --card-bg: #FFFFFF;
   --brand-primary: #218C65;
   --brand-dark: #163C32;
-  --brand-emerald: #48B987;
-  --brand-mint: #E5F4EC;
-  --page-bg: #F7FAF8;
-  --card-bg: #FFFFFF;
-  --border-color: #DCE8E1;
+  --brand-sage: #DCEFE5;
+  --brand-mint: #EAF7EF;
+  --border-color: #E2EAE4;
+  --text-primary: #1F2937;
+  --text-secondary: #64748B;
   --text-dark: #1F2937;
   --text-muted: #64748B;
 
@@ -21,20 +24,21 @@
 
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   color: #1F2937;
-  background-color: #F7FAF8;
+  background-color: #F3F7F4;
 }
 
 .dark {
-  /* Dark Mode matching dark forest tones */
+  /* Subtle Dark Mode preserving dark forest aesthetic */
+  --page-bg: #0C1E19;
+  --sidebar-bg: #132D26;
+  --card-bg: #132D26;
   --brand-primary: #48B987;
   --brand-dark: #0F2620;
-  --brand-emerald: #48B987;
+  --brand-sage: #1D453B;
   --brand-mint: #163C32;
-  --page-bg: #0C1E19;
-  --card-bg: #132D26;
   --border-color: #1D453B;
-  --text-dark: #F7FAF8;
-  --text-muted: #94A3B8;
+  --text-primary: #F7FAF8;
+  --text-secondary: #94A3B8;
 
   color: #F7FAF8;
   background-color: #0C1E19;

@@ -96,16 +96,16 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
     <div className="space-y-6 max-w-3xl mx-auto pb-12">
       {/* Header */}
       <div className="text-center space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F4EC] dark:bg-emerald-950/60 text-[#218C65] dark:text-[#48B987] text-xs font-semibold mb-1 border border-[#DCE8E1] dark:border-emerald-800">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF7EF] dark:bg-emerald-950/60 text-[#218C65] dark:text-[#48B987] text-xs font-semibold mb-1 border border-[#DCEFE5] dark:border-emerald-800">
           <Sparkles className="w-3.5 h-3.5" />
           <span>AI Room Assistant</span>
         </div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Smart Room Recommendations</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Tell us what kind of room you need in plain words, and our assistant will find the best space.</p>
+        <h1 className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] tracking-tight">Smart Room Recommendations</h1>
+        <p className="text-xs md:text-sm text-[#64748B] dark:text-[#94A3B8]">Tell us what kind of room you need in plain words, and our assistant will find the best space.</p>
       </div>
 
       {/* Input Box Card */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
+      <div className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-6 shadow-sm space-y-4 transition-all">
         <div className="relative">
           <textarea
             rows={3}
@@ -118,13 +118,13 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
                 handleQuery();
               }
             }}
-            className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-[#DCE8E1] dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] resize-none transition-all"
+            className="w-full p-4 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-slate-700 rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65] resize-none transition-all"
           />
         </div>
 
         {/* Example prompts */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-400 dark:text-slate-500 font-medium">Examples:</span>
+          <span className="text-[#64748B] dark:text-slate-500 font-medium">Examples:</span>
           {samplePrompts.map((example, i) => (
             <button
               key={i}
@@ -133,7 +133,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
                 setPrompt(example);
                 handleQuery(example);
               }}
-              className="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-[#E5F4EC] dark:hover:bg-emerald-950/40 hover:text-[#218C65] dark:hover:text-[#48B987] px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
+              className="text-xs text-[#163C32] dark:text-slate-300 bg-[#EAF7EF]/70 dark:bg-slate-800 hover:bg-[#EAF7EF] hover:border-[#218C65]/30 border border-[#DCEFE5] dark:border-slate-700 px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
             >
               "{example}"
             </button>
@@ -183,36 +183,36 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
               return (
                 <div
                   key={r.id || idx}
-                  className="bg-white dark:bg-slate-900 rounded-2xl border border-[#DCE8E1] dark:border-slate-800 p-5 shadow-xs hover:border-[#218C65]/50 dark:hover:border-emerald-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-5 shadow-sm hover:border-[#218C65]/40 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-semibold bg-[#E5F4EC] dark:bg-emerald-950 text-[#218C65] dark:text-[#48B987] border border-[#DCE8E1] dark:border-emerald-800 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-semibold bg-[#EAF7EF] dark:bg-emerald-950 text-[#218C65] dark:text-[#48B987] border border-[#DCEFE5] dark:border-emerald-800 px-2 py-0.5 rounded-full">
                         {rec.matchTier}
                       </span>
-                      <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-base">{r.name}</h3>
+                      <h3 className="font-bold text-[#163C32] dark:text-[#EAF7EF] text-base">{r.name}</h3>
                     </div>
 
-                    <p className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-800 p-2.5 rounded-xl font-medium">
+                    <p className="text-xs text-[#163C32] dark:text-slate-300 bg-[#EAF7EF]/50 dark:bg-slate-800/80 border border-[#DCEFE5] dark:border-slate-800 p-2.5 rounded-xl font-medium">
                       💡 {rec.reason}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-slate-400 pt-1">
                       <span className="flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-slate-400" />
+                        <Users className="w-3.5 h-3.5 text-[#218C65]" />
                         {r.capacity} seats
                       </span>
                       <span className="flex items-center gap-1">
-                        <Building className="w-3.5 h-3.5 text-slate-400" />
+                        <Building className="w-3.5 h-3.5 text-[#64748B]" />
                         {r.building || 'Campus'}
                       </span>
                       {amenities.length > 0 && (
-                        <span className="text-slate-400 dark:text-slate-500">• {amenities.join(', ')}</span>
+                        <span className="text-[#64748B] dark:text-slate-500">• {amenities.join(', ')}</span>
                       )}
                     </div>
                   </div>
 
-                  <div className="shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+                  <div className="shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2EAE4] dark:border-slate-800">
                     <button
                       onClick={() => onBookRoom(r)}
                       className="w-full sm:w-auto px-5 py-2.5 bg-[#218C65] hover:bg-[#163C32] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"

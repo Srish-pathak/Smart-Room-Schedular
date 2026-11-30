@@ -136,7 +136,7 @@ export function Login({
               placeholder="e.g. student@university.edu"
               required
               disabled={activeLoading}
-              className="block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-[#1F2937] dark:text-[#F7FAF8] placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all"
+              className="block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-[#1F2937] dark:text-[#F3F7F4] placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all"
             />
           </div>
         </div>
@@ -166,7 +166,7 @@ export function Login({
               placeholder="••••••••"
               required
               disabled={activeLoading}
-              className="block w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#DCE8E1] dark:border-[#1D453B] rounded-xl text-[#1F2937] dark:text-[#F7FAF8] placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all"
+              className="block w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-[#1F2937] dark:text-[#F3F7F4] placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all"
             />
             <button
               type="button"
@@ -186,7 +186,7 @@ export function Login({
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 text-[#218C65] border-[#DCE8E1] rounded focus:ring-[#218C65]"
+            className="h-4 w-4 text-[#218C65] border-[#E2EAE4] rounded focus:ring-[#218C65]"
           />
           <label htmlFor="remember-me" className="ml-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
             Remember me on this browser
@@ -212,25 +212,25 @@ export function Login({
         {/* Google Continue */}
         <div className="pt-2">
           <div className="relative flex py-1 items-center">
-            <div className="flex-grow border-t border-[#DCE8E1] dark:border-[#1D453B]"></div>
+            <div className="flex-grow border-t border-[#E2EAE4] dark:border-[#1D453B]"></div>
             <span className="flex-shrink mx-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               or continue with
             </span>
-            <div className="flex-grow border-t border-[#DCE8E1] dark:border-[#1D453B]"></div>
+            <div className="flex-grow border-t border-[#E2EAE4] dark:border-[#1D453B]"></div>
           </div>
 
           <button
             type="button"
             onClick={handleGoogleSignInClick}
             disabled={activeLoading}
-            className="w-full mt-1.5 py-2.5 px-4 border border-[#DCE8E1] dark:border-[#1D453B] hover:bg-[#F7FAF8] dark:hover:bg-[#163C32] text-[#1F2937] dark:text-[#F7FAF8] rounded-xl text-xs font-semibold shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full mt-1.5 py-2.5 px-4 border border-[#E2EAE4] dark:border-[#1D453B] hover:bg-[#F3F7F4] dark:hover:bg-[#163C32] text-[#1F2937] dark:text-[#F3F7F4] rounded-xl text-xs font-semibold shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Google Account</span>
           </button>
         </div>
       </form>
 
-      <div className="mt-5 pt-4 border-t border-[#DCE8E1] dark:border-[#1D453B] text-center">
+      <div className="mt-5 pt-4 border-t border-[#E2EAE4] dark:border-[#1D453B] text-center">
         <p className="text-xs text-slate-500 dark:text-slate-400">
           New to the portal?{' '}
           <button
