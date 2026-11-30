@@ -492,13 +492,6 @@ export const bookingsAPI = {
 
     await auditAPI.log('BOOK_CREATE', `Created booking ID "${bookingId}" for "${roomName}" (${summary}) [Atomic Transaction]`);
 
-    // Synchronize booking with Google Calendar in the background if approved
-    if (newBooking.status === 'Approved') {
-      import('../services/BookingSyncService').then(({ BookingSyncService }) => {
-        BookingSyncService.syncBooking(bookingId, 'create', newBooking);
-      });
-    }
-
     // Create a real-time notification in Firestore
     try {
       const notifId = 'notif-' + Math.random().toString(36).substring(2, 9);
@@ -605,14 +598,6 @@ export const bookingsAPI = {
 
     await auditAPI.log('BOOK_UPDATE', `Updated booking ID "${id}" [Atomic Transaction]`);
 
-    // Synchronize update with Google Calendar in the background
-    if (completeUpdated) {
-      const syncAction = completeUpdated.status === 'Rejected' ? 'reject' : (completeUpdated.status === 'Approved' ? 'approve' : 'update');
-      import('../services/BookingSyncService').then(({ BookingSyncService }) => {
-        BookingSyncService.syncBooking(id, syncAction, completeUpdated);
-      });
-    }
-
     return completeUpdated;
   },
 
@@ -666,13 +651,6 @@ export const bookingsAPI = {
     });
 
     await auditAPI.log('BOOK_CANCEL', `Cancelled booking ID "${id}" for "${targetBooking?.roomName || targetBooking?.room_name}" [Atomic Transaction]`);
-
-    // Synchronize deletion with Google Calendar in the background
-    if (targetBooking) {
-      import('../services/BookingSyncService').then(({ BookingSyncService }) => {
-        BookingSyncService.syncBooking(id, 'delete', { id, ...targetBooking });
-      });
-    }
 
     // Dispatch cancellation notification
     try {

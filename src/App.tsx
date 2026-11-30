@@ -27,13 +27,8 @@ const CalendarWidget = React.lazy(() => import('./components/CalendarWidget'));
 const AdminPanel = React.lazy(() => import('./components/AdminPanel').then(m => ({ default: m.AdminPanel })));
 const RoomsDirectoryView = React.lazy(() => import('./components/RoomsDirectoryView').then(m => ({ default: m.RoomsDirectoryView })));
 const UserProfileView = React.lazy(() => import('./components/UserProfileView').then(m => ({ default: m.UserProfileView })));
-const DigitalDisplayView = React.lazy(() => import('./components/DigitalDisplayView').then(m => ({ default: m.DigitalDisplayView })));
 const SmartAIRoomAssistant = React.lazy(() => import('./components/SmartAIRoomAssistant').then(m => ({ default: m.SmartAIRoomAssistant })));
-const ReportExportModal = React.lazy(() => import('./components/ReportExportModal').then(m => ({ default: m.ReportExportModal })));
-const ActivityHistoryDrawer = React.lazy(() => import('./components/ActivityHistoryDrawer').then(m => ({ default: m.ActivityHistoryDrawer })));
 const RoomDetailsDrawer = React.lazy(() => import('./components/RoomDetailsDrawer').then(m => ({ default: m.RoomDetailsDrawer })));
-const OnboardingTour = React.lazy(() => import('./components/OnboardingTour').then(m => ({ default: m.OnboardingTour })));
-const HelpSupportModal = React.lazy(() => import('./components/HelpSupportModal').then(m => ({ default: m.HelpSupportModal })));
 
 const ModuleLoadingFallback = () => (
   <div className="flex flex-col items-center justify-center p-12 min-h-[300px] w-full">
@@ -257,21 +252,8 @@ export default function App() {
       return unique;
     });
   };
-  const [activeTab, setActiveTab] = useState<'landing' | 'dashboard' | 'rooms' | 'calendar' | 'profile' | 'admin' | 'kiosk'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'landing' | 'dashboard' | 'rooms' | 'calendar' | 'profile' | 'admin'>('dashboard');
   const [showAssistantModal, setShowAssistantModal] = useState<boolean>(false);
-  const [showExportModal, setShowExportModal] = useState<boolean>(false);
-  const [showOnboardingTour, setShowOnboardingTour] = useState<boolean>(false);
-  const [showHelpModal, setShowHelpModal] = useState<boolean>(false);
-
-  // Auto-trigger Onboarding Tour for first-time users
-  useEffect(() => {
-    if (user && !needsAuth) {
-      const hasCompleted = localStorage.getItem('iitbhu_has_completed_tour');
-      if (hasCompleted !== 'true') {
-        setShowOnboardingTour(true);
-      }
-    }
-  }, [user, needsAuth]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [compareRooms, setCompareRooms] = useState<Room[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -1183,33 +1165,6 @@ export default function App() {
 
             {/* Right Side Controls & Profile Dropdown */}
             <div className="hidden lg:flex items-center gap-3">
-              {/* Help & Support Knowledgebase Button */}
-              <button
-                onClick={() => setShowHelpModal(true)}
-                className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
-                  isDarkMode 
-                    ? 'bg-slate-900 border-slate-800 text-indigo-400 hover:text-white hover:bg-slate-800' 
-                    : 'bg-[#faf8f2] border-[#ead29c]/40 text-indigo-700 hover:text-indigo-900 hover:bg-stone-100'
-                }`}
-                title="Help & FAQs"
-              >
-                <HelpCircle className="w-4 h-4" />
-                <span className="text-xs font-bold hidden xl:inline">Help & FAQs</span>
-              </button>
-
-              {/* Guided Onboarding Tour Button */}
-              <button
-                onClick={() => setShowOnboardingTour(true)}
-                className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
-                  isDarkMode 
-                    ? 'bg-slate-900 border-slate-800 text-purple-400 hover:text-white hover:bg-slate-800' 
-                    : 'bg-[#faf8f2] border-[#ead29c]/40 text-purple-700 hover:text-purple-900 hover:bg-stone-100'
-                }`}
-                title="Guided Onboarding Tour"
-              >
-                <Compass className="w-4 h-4" />
-                <span className="text-xs font-bold hidden xl:inline">Guided Tour</span>
-              </button>
 
               {/* Premium Dark Mode Toggle */}
               <button
@@ -1688,26 +1643,6 @@ export default function App() {
                   </button>
 
                   <button
-                    onClick={() => setActiveTab('kiosk')}
-                    className={`w-full flex items-center gap-3 font-semibold text-xs py-3 px-3.5 rounded-xl transition-all cursor-pointer ${
-                      activeTab === 'kiosk'
-                        ? (isDarkMode ? 'bg-indigo-950/50 text-indigo-300 border-l-4 border-indigo-500 font-bold' : 'bg-indigo-50/80 text-indigo-700 border-l-4 border-indigo-500 font-bold')
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-                    }`}
-                  >
-                    <Tv className="w-4 h-4 shrink-0 text-emerald-400" />
-                    <span>Digital Door Plaque</span>
-                  </button>
-
-                  <button
-                    onClick={() => setShowExportModal(true)}
-                    className="w-full flex items-center gap-3 font-semibold text-xs py-3 px-3.5 rounded-xl transition-all cursor-pointer text-indigo-400 hover:bg-indigo-950/20"
-                  >
-                    <Download className="w-4 h-4 shrink-0 text-indigo-400" />
-                    <span>Export Reports</span>
-                  </button>
-
-                  <button
                     onClick={() => setActiveTab('profile')}
                     className={`w-full flex items-center gap-3 font-semibold text-xs py-3 px-3.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'profile'
@@ -1717,22 +1652,6 @@ export default function App() {
                   >
                     <User className="w-4 h-4 shrink-0" />
                     <span>My Profile</span>
-                  </button>
-
-                  <button
-                    onClick={() => setShowHelpModal(true)}
-                    className="w-full flex items-center gap-3 font-semibold text-xs py-3 px-3.5 rounded-xl transition-all cursor-pointer text-indigo-400 hover:bg-indigo-950/20"
-                  >
-                    <HelpCircle className="w-4 h-4 shrink-0 text-indigo-400" />
-                    <span>Help & FAQs</span>
-                  </button>
-
-                  <button
-                    onClick={() => setShowOnboardingTour(true)}
-                    className="w-full flex items-center gap-3 font-semibold text-xs py-3 px-3.5 rounded-xl transition-all cursor-pointer text-purple-400 hover:bg-purple-950/20"
-                  >
-                    <Compass className="w-4 h-4 shrink-0 text-purple-400" />
-                    <span>Guided Tour</span>
                   </button>
 
                   {user?.role === 'admin' && (
@@ -1844,23 +1763,7 @@ export default function App() {
                 />
               )}
 
-              {/* ==========================================
-                  TAB: DIGITAL DOOR PLAQUE KIOSK
-                  ========================================== */}
-              {activeTab === 'kiosk' && (
-                <DigitalDisplayView
-                  rooms={rooms}
-                  bookings={adminBookings}
-                  onQuickBook15Min={(room) => {
-                    setConfirmRoomSelection(room);
-                    setPreselectedRoomId(room.id);
-                    setActiveTab('calendar');
-                    addToast(`Quick reservation initiated for ${room.name}`, 'info');
-                  }}
-                  isDarkMode={isDarkMode}
-                  onCloseKiosk={() => setActiveTab('dashboard')}
-                />
-              )}
+
 
               {/* ==========================================
                   TAB: CAMPUS DASHBOARD
@@ -2045,26 +1948,6 @@ export default function App() {
 
       {/* DYNAMIC ACTIVITY HISTORY DRAWER */}
       <React.Suspense fallback={null}>
-      <ActivityHistoryDrawer
-        selectedRoomForHistory={selectedRoomForHistory}
-        onClose={() => {
-          setSelectedRoomForHistory(null);
-          setHistorySearchQuery('');
-          setHistoryPeriodFilter('all');
-          setHistoryStartDate('');
-          setHistoryEndDate('');
-        }}
-        adminBookings={adminBookings}
-        historySearchQuery={historySearchQuery}
-        setHistorySearchQuery={setHistorySearchQuery}
-        historyPeriodFilter={historyPeriodFilter}
-        setHistoryPeriodFilter={setHistoryPeriodFilter}
-        historyStartDate={historyStartDate}
-        setHistoryStartDate={setHistoryStartDate}
-        historyEndDate={historyEndDate}
-        setHistoryEndDate={setHistoryEndDate}
-      />
-
       {/* PREMIUM DETAILED ROOM INFO DRAWER */}
       <RoomDetailsDrawer
         selectedRoomForDetails={selectedRoomForDetails}
@@ -2077,9 +1960,9 @@ export default function App() {
           setActiveTab('calendar');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        onViewScheduleClick={(room) => {
-          setSelectedRoomForHistory(room);
+        onViewScheduleClick={() => {
           setSelectedRoomForDetails(null);
+          setActiveTab('calendar');
         }}
       />
 
@@ -2100,42 +1983,13 @@ export default function App() {
           />
         </div>
       )}
-
-      {/* REPORT EXPORT MODAL OVERLAY */}
-      {showExportModal && (
-        <ReportExportModal
-          bookings={adminBookings}
-          rooms={rooms}
-          onClose={() => setShowExportModal(false)}
-          isDarkMode={isDarkMode}
-        />
-      )}
-
-      {/* INTERACTIVE ONBOARDING GUIDED TOUR */}
-      <OnboardingTour
-        isOpen={showOnboardingTour}
-        onClose={() => setShowOnboardingTour(false)}
-        onNavigateTab={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        isDarkMode={isDarkMode}
-      />
-
-      {/* HELP & SUPPORT KNOWLEDGEBASE MODAL */}
-      <HelpSupportModal
-        isOpen={showHelpModal}
-        onClose={() => setShowHelpModal(false)}
-        onRestartTour={() => setShowOnboardingTour(true)}
-        isDarkMode={isDarkMode}
-      />
       </React.Suspense>
 
       {/* Footer Branding */}
       <footer className="py-6 border-t border-slate-900/80 mt-12 bg-slate-900/40">
         <div className="max-w-7xl mx-auto px-6 text-center text-slate-500 text-[10px] font-mono uppercase tracking-wider space-y-1">
-          <span>created by srishti pathak iit bhu 2026</span><br />
-          <span>Smart Room reservation panel • connected to cloud firestore database</span>
+          <span>Created by Srishti Pathak • Central University of Jharkhand 2026</span><br />
+          <span>Smart Room Scheduler • Connected to Cloud Firestore Database</span>
         </div>
       </footer>
 

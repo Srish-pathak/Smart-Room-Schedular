@@ -4,7 +4,6 @@ import { Booking, Room } from '../types';
 import { authAPI } from '../lib/api';
 import { collection, addDoc, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
-import { GoogleAuthService } from '../services/GoogleAuthService';
 import { 
   User as UserIcon, 
   Mail, 
@@ -73,52 +72,6 @@ export const UserProfileView = ({
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
   const [myFeedback, setMyFeedback] = useState<any[]>([]);
   const [loadingFeedback, setLoadingFeedback] = useState(false);
-
-  // Google Calendar Integration states
-  const [isGoogleConnected, setIsGoogleConnected] = useState<boolean>(false);
-  const [isConnectingGoogle, setIsConnectingGoogle] = useState<boolean>(false);
-
-  const checkGoogleStatus = async () => {
-    try {
-      const connected = await GoogleAuthService.isConnected();
-      setIsGoogleConnected(connected);
-    } catch {
-      setIsGoogleConnected(false);
-    }
-  };
-
-  useEffect(() => {
-    checkGoogleStatus();
-    const handleInvalidToken = () => setIsGoogleConnected(false);
-    window.addEventListener('google-token-invalid', handleInvalidToken);
-    return () => window.removeEventListener('google-token-invalid', handleInvalidToken);
-  }, []);
-
-  const handleConnectGoogle = async () => {
-    setIsConnectingGoogle(true);
-    try {
-      const token = await GoogleAuthService.authorize();
-      if (token) {
-        setIsGoogleConnected(true);
-        addToast('Google Calendar connected successfully!', 'success');
-      }
-    } catch (err: any) {
-      console.error('Google authorization error:', err);
-      addToast(err.message || 'Failed to connect Google Calendar', 'error');
-    } finally {
-      setIsConnectingGoogle(false);
-    }
-  };
-
-  const handleDisconnectGoogle = async () => {
-    try {
-      await GoogleAuthService.disconnect();
-      setIsGoogleConnected(false);
-      addToast('Google Calendar disconnected.', 'info');
-    } catch (err: any) {
-      addToast('Error disconnecting Google account', 'error');
-    }
-  };
 
   const fetchMyFeedback = async () => {
     if (!user?.uid && !user?.id) return;

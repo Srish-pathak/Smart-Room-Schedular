@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Room, Booking } from '../types';
 import { FloorPlanView } from './FloorPlanView';
-import { GoogleCalendarService } from '../services/GoogleCalendarService';
 import { bookingsAPI } from '../lib/api';
 import { calculateRoomStatus } from '../utils/roomStatus';
 import { motion, AnimatePresence } from 'motion/react';
@@ -470,72 +469,6 @@ export function RoomsDirectoryView({
                       </div>
 
                       <div className="flex items-center gap-1">
-                        {(b.google_sync_status === 'failed' || b.google_sync_status === 'not_connected' || b.google_sync_status === 'not_synced' || !b.google_sync_status) && (
-                          <button
-                            onClick={async (e) => {
-                              e.stopPropagation();
-                              const gToken = sessionStorage.getItem('google_workspace_access_token');
-                              if (!gToken) {
-                                addToast('Please connect your Google Account first to resync bookings.', 'info');
-                                return;
-                              }
-                              try {
-                                addToast('Initiating Google Calendar Sync...', 'info');
-                                const calEvent = await GoogleCalendarService.createEvent({
-                                  roomName: b.room_name || b.roomName,
-                                  summary: b.summary,
-                                  startTime: b.start_time || b.startTime,
-                                  endTime: b.end_time || b.endTime,
-                                  agenda: b.agenda || '',
-                                  attendeeEmail: b.attendee_email || b.attendeeEmail || '',
-                                  creatorName: b.creator_name || b.creatorName,
-                                  creatorEmail: b.creator_email || b.creatorEmail,
-                                });
-
-                                if (calEvent && calEvent.id) {
-                                  await bookingsAPI.update(b.id, {
-                                    roomId: b.room_id || b.roomId,
-                                    roomName: b.room_name || b.roomName,
-                                    summary: b.summary,
-                                    agenda: b.agenda,
-                                    startTime: b.start_time || b.startTime,
-                                    endTime: b.end_time || b.endTime,
-                                    attendeeEmail: b.attendee_email || b.attendeeEmail,
-                                    facultyId: b.faculty_id || b.facultyId,
-                                    google_event_id: calEvent.id,
-                                    google_calendar_link: calEvent.htmlLink || null,
-                                    google_sync_status: 'synced',
-                                    google_sync_error: null,
-                                    bypassConflict: true,
-                                  });
-                                  addToast('Schedules successfully synchronized with Google Calendar!', 'success');
-                                  fetchDashboardModels(user.role);
-                                }
-                              } catch (syncErr: any) {
-                                console.error('Resync failed:', syncErr);
-                                addToast(`Resync failed: ${syncErr.message || syncErr}`, 'error');
-                                await bookingsAPI.update(b.id, {
-                                  roomId: b.room_id || b.roomId,
-                                  roomName: b.room_name || b.roomName,
-                                  summary: b.summary,
-                                  agenda: b.agenda,
-                                  startTime: b.start_time || b.startTime,
-                                  endTime: b.end_time || b.endTime,
-                                  attendeeEmail: b.attendee_email || b.attendeeEmail,
-                                  facultyId: b.faculty_id || b.facultyId,
-                                  google_sync_status: 'failed',
-                                  google_sync_error: syncErr.message || 'Unknown calendar error',
-                                  bypassConflict: true,
-                                });
-                                fetchDashboardModels(user.role);
-                              }
-                            }}
-                            className="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 hover:bg-indigo-900 border border-indigo-800/40 text-[9px] font-semibold cursor-pointer transition-all"
-                          >
-                            Resync ↻
-                          </button>
-                        )}
-
                         {b.google_calendar_link && (
                           <a
                             href={b.google_calendar_link}
@@ -563,14 +496,6 @@ export function RoomsDirectoryView({
                           requiredTextToConfirm: 'DECOMMISSION',
                           onConfirm: async () => {
                             try {
-                              const gToken = sessionStorage.getItem('google_workspace_access_token');
-                              if (gToken && b.google_event_id) {
-                                try {
-                                  await GoogleCalendarService.deleteEvent(b.google_event_id);
-                                } catch (calErr) {
-                                  console.error('Failed to cancel Google Calendar event:', calErr);
-                                }
-                              }
                               await bookingsAPI.delete(b.id);
                               addToast('Booking successfully cancelled.', 'success');
                               fetchDashboardModels(user.role);
