@@ -31,7 +31,6 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
     setRecommendations(null);
 
     try {
-      // Call backend AI recommendation endpoint
       const res = await fetch('/api/v1/ai/recommend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -40,7 +39,6 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
 
       if (res.ok) {
         const data = await res.json();
-        // Match recommendedRoomId and alternativeRoomId with rooms
         const recRoom = rooms.find(r => r.id === data.recommendedRoomId) || rooms[0];
         const altRoom = rooms.find(r => r.id === data.alternativeRoomId) || rooms[1];
         const thirdRoom = rooms.find(r => r.id !== recRoom?.id && r.id !== altRoom?.id) || rooms[2];
@@ -65,7 +63,6 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
 
         setRecommendations(recs);
       } else {
-        // Fallback local matching
         generateLocalFallback(textToSearch);
       }
     } catch {
@@ -99,16 +96,16 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
     <div className="space-y-6 max-w-3xl mx-auto pb-12">
       {/* Header */}
       <div className="text-center space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-1 border border-blue-200">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-1 border border-blue-200 dark:border-blue-800">
           <Sparkles className="w-3.5 h-3.5" />
           <span>AI Room Assistant</span>
         </div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Smart Room Recommendations</h1>
-        <p className="text-sm text-slate-600">Tell us what kind of room you need in plain words, and our assistant will find the best space.</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Smart Room Recommendations</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400">Tell us what kind of room you need in plain words, and our assistant will find the best space.</p>
       </div>
 
       {/* Input Box Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
         <div className="relative">
           <textarea
             rows={3}
@@ -121,13 +118,13 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
                 handleQuery();
               }
             }}
-            className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:bg-white resize-none transition-all"
+            className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500 resize-none transition-all"
           />
         </div>
 
         {/* Example prompts */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-400 font-medium">Examples:</span>
+          <span className="text-slate-400 dark:text-slate-500 font-medium">Examples:</span>
           {samplePrompts.map((example, i) => (
             <button
               key={i}
@@ -136,7 +133,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
                 setPrompt(example);
                 handleQuery(example);
               }}
-              className="text-xs text-slate-600 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
+              className="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 hover:text-blue-700 dark:hover:text-blue-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
             >
               "{example}"
             </button>
@@ -166,16 +163,16 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
 
       {/* Error state */}
       {errorMsg && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+        <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* Recommendations List (Best 3) */}
+      {/* Recommendations List */}
       {recommendations && (
         <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <h2 className="text-sm font-semibold text-slate-900 px-1">Top Recommended Spaces</h2>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 px-1">Top Recommended Spaces</h2>
 
           <div className="space-y-3.5">
             {recommendations.map((rec, idx) => {
@@ -186,21 +183,21 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
               return (
                 <div
                   key={r.id || idx}
-                  className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-blue-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:border-blue-300 dark:hover:border-blue-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-semibold bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 px-2 py-0.5 rounded-full">
                         {rec.matchTier}
                       </span>
-                      <h3 className="font-semibold text-slate-900 text-base">{r.name}</h3>
+                      <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-base">{r.name}</h3>
                     </div>
 
-                    <p className="text-xs text-slate-600 bg-slate-50 border border-slate-100 p-2.5 rounded-xl font-medium">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-800 p-2.5 rounded-xl font-medium">
                       💡 {rec.reason}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-1">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
                       <span className="flex items-center gap-1">
                         <Users className="w-3.5 h-3.5 text-slate-400" />
                         {r.capacity} seats
@@ -210,12 +207,12 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
                         {r.building || 'Campus'}
                       </span>
                       {amenities.length > 0 && (
-                        <span className="text-slate-400">• {amenities.join(', ')}</span>
+                        <span className="text-slate-400 dark:text-slate-500">• {amenities.join(', ')}</span>
                       )}
                     </div>
                   </div>
 
-                  <div className="shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                  <div className="shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
                     <button
                       onClick={() => onBookRoom(r)}
                       className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"

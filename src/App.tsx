@@ -51,6 +51,25 @@ export default function App() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isRegisterMode, setIsRegisterMode] = useState(false);
 
+  // Theme state supporting system preferences & persistence
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved) return saved === 'dark';
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches || false;
+  });
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [isDarkMode]);
+
+  const toggleDarkMode = () => setIsDarkMode(prev => !prev);
+
   // Form states for login/signup
   const [loginEmail, setLoginEmail] = useState(() => localStorage.getItem('rememberedEmail') || '');
   const [loginPassword, setLoginPassword] = useState('');
@@ -221,8 +240,8 @@ export default function App() {
   if (needsAuth) {
     return (
       <LoginView
-        isDarkMode={false}
-        toggleDarkMode={() => {}}
+        isDarkMode={isDarkMode}
+        toggleDarkMode={toggleDarkMode}
         currentTime={new Date().toLocaleTimeString()}
         isRegisterMode={isRegisterMode}
         setIsRegisterMode={setIsRegisterMode}
@@ -248,7 +267,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col md:flex-row antialiased">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-[#1E293B] dark:text-slate-100 flex flex-col md:flex-row antialiased transition-colors">
       {/* Small Sidebar Navigation on Desktop & Mobile Header/Bar */}
       <SimpleNav
         activeTab={activeTab}
@@ -259,6 +278,8 @@ export default function App() {
         user={user}
         onLogout={handleLogout}
         toggleRole={toggleRole}
+        isDarkMode={isDarkMode}
+        toggleDarkMode={toggleDarkMode}
       />
 
       {/* Main Content Area */}

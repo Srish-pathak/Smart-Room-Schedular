@@ -18,25 +18,21 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
   const [showAddRoomModal, setShowAddRoomModal] = useState(false);
   const [togglingRoomId, setTogglingRoomId] = useState<string | null>(null);
 
-  // Simple Add Room Form State
   const [newRoomName, setNewRoomName] = useState('');
   const [newRoomBuilding, setNewRoomBuilding] = useState('');
   const [newRoomCapacity, setNewRoomCapacity] = useState(30);
   const [newRoomAmenities, setNewRoomAmenities] = useState('Projector, AC, High-Speed Wi-Fi');
 
-  // Stats for Overview
   const totalRooms = rooms.length;
   const activeRooms = rooms.filter(r => r.status === 'available' || !r.status).length;
   const totalBookings = bookings.length;
   const confirmedBookings = bookings.filter(b => b.status === 'Approved' || (b.status as any) === 'confirmed').length;
 
-  // Toggle Room Maintenance status
   const handleToggleRoomStatus = async (room: Room) => {
     setTogglingRoomId(room.id);
     const newStatus = room.status === 'available' || !room.status ? 'expiring_soon' : 'available';
 
     try {
-      // 1. Try backend API first
       await fetch(`/api/v1/admin/rooms/${room.id}/status`, {
         method: 'PATCH',
         headers: {
@@ -49,7 +45,6 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
         })
       });
 
-      // 2. Also sync client API
       await roomsAPI.update(room.id, { status: newStatus });
       onRefresh();
     } catch (err) {
@@ -106,8 +101,8 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Admin Management</h1>
-          <p className="text-sm text-slate-600 mt-0.5">Manage campus rooms, availability, and reservations.</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Admin Management</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">Manage campus rooms, availability, and reservations.</p>
         </div>
 
         {activeSection === 'rooms' && (
@@ -122,7 +117,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
       </div>
 
       {/* 3 Simple Sections Tabs */}
-      <div className="flex border-b border-slate-200 gap-1 bg-white p-1 rounded-xl shadow-xs">
+      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl shadow-xs transition-colors">
         {[
           { id: 'overview' as const, label: 'Overview' },
           { id: 'rooms' as const, label: 'Manage Rooms' },
@@ -136,7 +131,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
               className={`flex-1 py-2 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 isActive
                   ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               {sec.label}
@@ -149,38 +144,38 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
       {activeSection === 'overview' && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-1 shadow-xs">
-              <span className="text-xs font-medium text-slate-500">Total Rooms</span>
-              <p className="text-2xl font-bold text-slate-900">{totalRooms}</p>
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-xs transition-colors">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Rooms</span>
+              <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{totalRooms}</p>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-1 shadow-xs">
-              <span className="text-xs font-medium text-slate-500">Active Operational</span>
-              <p className="text-2xl font-bold text-emerald-600">{activeRooms}</p>
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-xs transition-colors">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Active Operational</span>
+              <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{activeRooms}</p>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-1 shadow-xs">
-              <span className="text-xs font-medium text-slate-500">Confirmed Bookings</span>
-              <p className="text-2xl font-bold text-blue-600">{confirmedBookings}</p>
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-xs transition-colors">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Confirmed Bookings</span>
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{confirmedBookings}</p>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-1 shadow-xs">
-              <span className="text-xs font-medium text-slate-500">Total Reservations</span>
-              <p className="text-2xl font-bold text-slate-900">{totalBookings}</p>
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-xs transition-colors">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Reservations</span>
+              <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{totalBookings}</p>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-            <h2 className="text-sm font-semibold text-slate-900">System Health & Concurrency Engine</h2>
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 transition-colors">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">System Health & Concurrency Engine</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                <span className="font-semibold text-slate-800">Concurrency Locking</span>
-                <p className="text-slate-500">RoomMutex thread-safe in-memory + GiST DB exclusion</p>
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Concurrency Locking</span>
+                <p className="text-slate-500 dark:text-slate-400">RoomMutex thread-safe in-memory + GiST DB exclusion</p>
               </div>
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                <span className="font-semibold text-slate-800">AI Assistant Engine</span>
-                <p className="text-slate-500">Google Gemini 2.5 Flash with deterministic fallback</p>
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">AI Assistant Engine</span>
+                <p className="text-slate-500 dark:text-slate-400">Google Gemini 2.5 Flash with deterministic fallback</p>
               </div>
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                <span className="font-semibold text-slate-800">Database Synchronization</span>
-                <p className="text-slate-500">PostgreSQL schema with Row Level Security</p>
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Database Synchronization</span>
+                <p className="text-slate-500 dark:text-slate-400">PostgreSQL schema with Row Level Security</p>
               </div>
             </div>
           </div>
@@ -189,10 +184,10 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
 
       {/* Section 2: Manage Rooms */}
       {activeSection === 'rooms' && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs transition-colors">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Room Name</th>
                   <th className="py-3 px-4">Building</th>
@@ -201,21 +196,21 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {rooms.map((room) => {
                   const isAvailable = room.status === 'available' || !room.status;
                   return (
-                    <tr key={room.id} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="py-3.5 px-4 font-semibold text-slate-900">{room.name}</td>
-                      <td className="py-3.5 px-4 text-slate-600">{room.building || 'Campus'}</td>
-                      <td className="py-3.5 px-4 text-slate-600">{room.capacity} seats</td>
+                    <tr key={room.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">{room.name}</td>
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">{room.building || 'Campus'}</td>
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">{room.capacity} seats</td>
                       <td className="py-3.5 px-4">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-semibold text-[11px] ${
                           isAvailable
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                            : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
                         }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-600' : 'bg-amber-600'}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-amber-600 dark:bg-amber-400'}`} />
                           {isAvailable ? 'Operational' : 'Maintenance'}
                         </span>
                       </td>
@@ -225,8 +220,8 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                           disabled={togglingRoomId === room.id}
                           className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                             isAvailable
-                              ? 'text-amber-700 border-amber-200 hover:bg-amber-50'
-                              : 'text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+                              ? 'text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800 hover:bg-amber-50 dark:hover:bg-amber-950/50'
+                              : 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
                           }`}
                         >
                           {isAvailable ? 'Set Maintenance' : 'Set Operational'}
@@ -243,10 +238,10 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
 
       {/* Section 3: Manage Bookings */}
       {activeSection === 'bookings' && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs transition-colors">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Room</th>
                   <th className="py-3 px-4">Meeting Title</th>
@@ -256,20 +251,20 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {bookings.slice(0, 30).map((b) => (
-                  <tr key={b.id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="py-3 px-4 font-semibold text-slate-900">{b.roomName || b.room_name || 'Room'}</td>
-                    <td className="py-3 px-4 text-slate-700 truncate max-w-[160px]">{b.summary || b.purpose || 'Session'}</td>
-                    <td className="py-3 px-4 text-slate-600">{b.creatorName || b.creator_name || b.creatorEmail || 'User'}</td>
-                    <td className="py-3 px-4 text-slate-500">
+                  <tr key={b.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">{b.roomName || b.room_name || 'Room'}</td>
+                    <td className="py-3 px-4 text-slate-700 dark:text-slate-300 truncate max-w-[160px]">{b.summary || b.purpose || 'Session'}</td>
+                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{b.creatorName || b.creator_name || b.creatorEmail || 'User'}</td>
+                    <td className="py-3 px-4 text-slate-500 dark:text-slate-400">
                       {b.date || (b.startTime ? new Date(b.startTime).toLocaleDateString() : 'Scheduled')}
                     </td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded-full font-medium text-[10px] ${
                         b.status === 'Approved' || (b.status as any) === 'confirmed'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-slate-100 text-slate-600'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                       }`}>
                         {b.status || 'Active'}
                       </span>
@@ -278,7 +273,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                       {(b.status as any) !== 'cancelled' && b.status !== 'Rejected' && (
                         <button
                           onClick={() => handleCancelBooking(b)}
-                          className="text-red-600 hover:text-red-800 font-medium hover:underline cursor-pointer"
+                          className="text-red-600 dark:text-red-400 hover:underline cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -294,13 +289,13 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
 
       {/* Add Room Modal */}
       {showAddRoomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-semibold text-slate-900">Add New Campus Room</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 shadow-xl transition-colors">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Add New Campus Room</h3>
               <button
                 onClick={() => setShowAddRoomModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -308,56 +303,56 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
 
             <form onSubmit={handleCreateRoom} className="space-y-3 text-xs">
               <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Room Name</label>
+                <label className="font-semibold text-slate-700 dark:text-slate-300">Room Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Physics Seminar Room"
                   value={newRoomName}
                   onChange={(e) => setNewRoomName(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100"
                   required
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Building</label>
+                <label className="font-semibold text-slate-700 dark:text-slate-300">Building</label>
                 <input
                   type="text"
                   placeholder="e.g. Science Block 2"
                   value={newRoomBuilding}
                   onChange={(e) => setNewRoomBuilding(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Capacity (Seats)</label>
+                <label className="font-semibold text-slate-700 dark:text-slate-300">Capacity (Seats)</label>
                 <input
                   type="number"
                   min="5"
                   max="500"
                   value={newRoomCapacity}
                   onChange={(e) => setNewRoomCapacity(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100"
                   required
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Amenities (comma-separated)</label>
+                <label className="font-semibold text-slate-700 dark:text-slate-300">Amenities (comma-separated)</label>
                 <input
                   type="text"
                   value={newRoomAmenities}
                   onChange={(e) => setNewRoomAmenities(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setShowAddRoomModal(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-medium"
+                  className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl font-medium"
                 >
                   Cancel
                 </button>

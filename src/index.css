@@ -1,8 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  /* Clean University SaaS Aesthetic */
+  /* Light Theme */
   --brand-primary: #2563EB;
   --brand-hover: #1D4ED8;
   --brand-light: #EFF6FF;
@@ -22,11 +24,27 @@
   background-color: #F8FAFC;
 }
 
+.dark {
+  /* Dark Theme */
+  --brand-primary: #3B82F6;
+  --brand-hover: #2563EB;
+  --brand-light: #1E293B;
+  --brand-border: #334155;
+  --page-bg: #0F172A;
+  --card-bg: #1E293B;
+  --border-color: #334155;
+  --text-dark: #F8FAFC;
+  --text-muted: #94A3B8;
+
+  color: #F8FAFC;
+  background-color: #0F172A;
+}
+
 body {
   margin: 0;
   padding: 0;
-  background-color: #F8FAFC;
-  color: #1E293B;
+  background-color: var(--page-bg);
+  color: var(--text-dark);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -38,12 +56,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   background: #CBD5E1;
   border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
 }
 
 ::-webkit-scrollbar-thumb:hover {
