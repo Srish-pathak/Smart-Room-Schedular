@@ -18,7 +18,6 @@ import { db } from './firebase/firebase';
 import { LoginView } from './components/LoginView';
 import { ConfirmModal } from './components/ConfirmModal';
 import { DashboardView } from './components/DashboardView';
-import { LandingPage } from './components/LandingPage';
 import { NotificationFeed } from './components/NotificationFeed';
 import { calculateRoomStatus } from './utils/roomStatus';
 
@@ -252,7 +251,7 @@ export default function App() {
       return unique;
     });
   };
-  const [activeTab, setActiveTab] = useState<'landing' | 'dashboard' | 'rooms' | 'calendar' | 'profile' | 'admin'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'rooms' | 'calendar' | 'profile' | 'admin'>('dashboard');
   const [showAssistantModal, setShowAssistantModal] = useState<boolean>(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [compareRooms, setCompareRooms] = useState<Room[]>([]);
@@ -1582,18 +1581,6 @@ export default function App() {
                 </div>
                 <div className="space-y-1">
                   <button
-                    onClick={() => setActiveTab('landing')}
-                    className={`w-full flex items-center gap-3 font-semibold text-xs py-3 px-3.5 rounded-xl transition-all cursor-pointer ${
-                      activeTab === 'landing'
-                        ? (isDarkMode ? 'bg-indigo-950/50 text-indigo-300 border-l-4 border-indigo-500 font-bold' : 'bg-indigo-50/80 text-indigo-700 border-l-4 border-indigo-500 font-bold')
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-                    }`}
-                  >
-                    <Building2 className="w-4 h-4 shrink-0 text-indigo-400" />
-                    <span>Landing Page</span>
-                  </button>
-
-                  <button
                     onClick={() => setActiveTab('dashboard')}
                     className={`w-full flex items-center gap-3 font-semibold text-xs py-3 px-3.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'dashboard'
@@ -1750,18 +1737,7 @@ export default function App() {
                 className="w-full"
               >
               <React.Suspense fallback={<ModuleLoadingFallback />}>
-              {/* ==========================================
-                  TAB: LANDING PAGE
-                  ========================================== */}
-              {activeTab === 'landing' && (
-                <LandingPage
-                  rooms={rooms}
-                  onEnterApp={() => setActiveTab('dashboard')}
-                  onOpenLogin={() => setActiveTab('dashboard')}
-                  isDarkMode={isDarkMode}
-                  onToggleDarkMode={toggleDarkMode}
-                />
-              )}
+
 
 
 
