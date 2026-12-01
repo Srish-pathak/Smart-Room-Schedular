@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
-import { dbManager } from '../db';
+import { dbManager } from '../db.js';
 import {
   CreateMaintenanceSchema,
   UpdateInstitutionalConfigSchema,
   UpdateRoomStatusSchema
-} from '../types';
+} from '../types.js';
 import { z } from 'zod';
 
 const UpdateUserRoleSchema = z.object({

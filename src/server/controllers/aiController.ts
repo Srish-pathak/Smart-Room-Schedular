@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { dbManager } from '../db';
-import { AIRecommendSchema } from '../types';
-import { handleAiRecommend } from '../aiRecommend';
+import { dbManager } from '../db.js';
+import { AIRecommendSchema } from '../types.js';
+import { handleAiRecommend } from '../aiRecommend.js';
 
 export const aiController = {
   async recommend(req: Request, res: Response, next: NextFunction) {

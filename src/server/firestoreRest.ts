@@ -1,4 +1,4 @@
-import { resolveFirebaseConfig } from './firebaseAuthVerify';
+import { resolveFirebaseConfig } from './firebaseAuthVerify.js';
 
 export interface FirestoreDocument {
   id: string;

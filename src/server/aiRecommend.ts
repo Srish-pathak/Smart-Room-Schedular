@@ -1,4 +1,4 @@
-import { findBookingConflicts } from '../lib/conflictSolver';
+import { findBookingConflicts } from '../lib/conflictSolver.js';
 
 export interface RoomCandidate {
   id: string;

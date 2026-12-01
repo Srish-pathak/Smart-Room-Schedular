@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { roomsController } from '../controllers/roomsController';
-import { bookingsController } from '../controllers/bookingsController';
-import { aiController } from '../controllers/aiController';
-import { adminController } from '../controllers/adminController';
-import { authMiddleware, requireAuth } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { dbManager } from '../db';
+import { roomsController } from '../controllers/roomsController.js';
+import { bookingsController } from '../controllers/bookingsController.js';
+import { aiController } from '../controllers/aiController.js';
+import { adminController } from '../controllers/adminController.js';
+import { authMiddleware, requireAuth } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { dbManager } from '../db.js';
 import { z } from 'zod';
 
 export const v1Router = Router();

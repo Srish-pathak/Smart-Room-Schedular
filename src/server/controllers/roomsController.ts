@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { dbManager } from '../db';
-import { CreateRoomSchema, QueryAvailabilitySchema, UpdateRoomSchema } from '../types';
-import { findBookingConflicts, checkIntervalOverlap, doesStatusBlockAvailability } from '../../lib/conflictSolver';
+import { dbManager } from '../db.js';
+import { CreateRoomSchema, QueryAvailabilitySchema, UpdateRoomSchema } from '../types.js';
+import { findBookingConflicts, checkIntervalOverlap, doesStatusBlockAvailability } from '../../lib/conflictSolver.js';
 
 function parseSlotWindow(date?: string, startTime?: string, endTime?: string): { startIso?: string; endIso?: string } {
   if (!startTime || !endTime) return {};

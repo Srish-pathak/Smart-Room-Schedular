@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { dbManager } from '../db';
-import { CreateBookingSchema, RejectBookingSchema } from '../types';
-import { validateBookingInterval } from '../../lib/conflictSolver';
+import { dbManager } from '../db.js';
+import { CreateBookingSchema, RejectBookingSchema } from '../types.js';
+import { validateBookingInterval } from '../../lib/conflictSolver.js';
 
 function generateIcsContent(booking: any, room: any): string {
   const pad = (n: number) => String(n).padStart(2, '0');

@@ -48,7 +48,7 @@ export function resolveFirebaseConfig(): {
 
   return {
     projectId: process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || fileConfig.projectId || 'room-schedular-fc962',
-    databaseId: process.env.FIRESTORE_DATABASE_ID || process.env.VITE_FIRESTORE_DATABASE_ID || fileConfig.firestoreDatabaseId || '(default)',
+    databaseId: process.env.FIRESTORE_DATABASE_ID || process.env.VITE_FIRESTORE_DATABASE_ID || fileConfig.firestoreDatabaseId || 'ai-studio-iitbhusmartrooms-61a5702e-34be-4557-8bda-187ff265e3c3',
     apiKey: process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY || fileConfig.apiKey || ''
   };
 }

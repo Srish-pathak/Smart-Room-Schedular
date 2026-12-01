@@ -9,12 +9,12 @@ import {
   AuditLogRecord,
   BuildingRecord,
   DepartmentRecord
-} from './types';
+} from './types.js';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { findBookingConflicts, checkIntervalOverlap } from '../lib/conflictSolver';
-import { canTransitionBookingStatus } from '../auth/rbac';
-import { firestoreRest } from './firestoreRest';
-import { resolveFirebaseConfig } from './firebaseAuthVerify';
+import { findBookingConflicts, checkIntervalOverlap } from '../lib/conflictSolver.js';
+import { canTransitionBookingStatus } from '../auth/rbac.js';
+import { firestoreRest } from './firestoreRest.js';
+import { resolveFirebaseConfig } from './firebaseAuthVerify.js';
 
 export const SAMPLE_BUILDINGS: BuildingRecord[] = [
   { id: 'bld-lhc', name: 'Lecture Hall Complex (Sample)', code: 'LHC', floors: 3, address: 'Academic Zone', isActive: true },

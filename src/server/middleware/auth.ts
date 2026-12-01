@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { AuthenticatedUser, UserRole } from '../types';
-import { verifyFirebaseIdToken } from '../firebaseAuthVerify';
-import { dbManager } from '../db';
+import { AuthenticatedUser, UserRole } from '../types.js';
+import { verifyFirebaseIdToken } from '../firebaseAuthVerify.js';
+import { dbManager } from '../db.js';
 
 declare global {
   namespace Express {

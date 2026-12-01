@@ -1,9 +1,9 @@
 import express from 'express';
-import { v1Router } from './routes/v1';
-import { errorHandler } from './middleware/errorHandler';
-import { handleAiRecommend } from './aiRecommend';
-import { dbManager } from './db';
-import { authMiddleware, requireAuth } from './middleware/auth';
+import { v1Router } from './routes/v1.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { handleAiRecommend } from './aiRecommend.js';
+import { dbManager } from './db.js';
+import { authMiddleware, requireAuth } from './middleware/auth.js';
 
 export function createApiApp() {
   const app = express();

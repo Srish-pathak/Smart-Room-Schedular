@@ -1,4 +1,4 @@
-import { dbManager } from '../src/server/db';
+import { dbManager } from '../src/server/db.js';
 
 export default function handler(req: any, res: any) {
   res.setHeader('Content-Type', 'application/json');
