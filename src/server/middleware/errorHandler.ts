@@ -2,39 +2,70 @@ import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 
 export function errorHandler(err: any, req: Request, res: Response, next: NextFunction) {
-  // 1. Zod Validation Errors
   if (err instanceof ZodError) {
     return res.status(400).json({
       error: 'VALIDATION_ERROR',
-      message: 'Request payload failed schema validation.',
-      details: err.issues.map(e => ({
+      message: err.issues[0]?.message || 'Request payload failed validation.',
+      details: err.issues.map((e) => ({
         field: e.path.join('.'),
         message: e.message
       }))
     });
   }
 
-  // 2. Cancellation Unauthorized
-  if (err.message === 'UNAUTHORIZED_CANCEL') {
+  const msg: string = String(err?.message || '');
+
+  if (msg === 'UNAUTHORIZED_CANCEL') {
     return res.status(403).json({
       error: 'FORBIDDEN',
       message: 'You are not authorized to cancel a reservation made by another user.'
     });
   }
 
-  // 3. Inactive or Maintenance Room
-  if (err.message && err.message.includes('maintenance')) {
+  if (msg === 'BOOKING_NOT_FOUND') {
+    return res.status(404).json({
+      error: 'BOOKING_NOT_FOUND',
+      message: 'Booking was not found.'
+    });
+  }
+
+  if (msg.startsWith('INVALID_STATE:')) {
     return res.status(400).json({
-      error: 'ROOM_UNAVAILABLE',
-      message: err.message
+      error: 'INVALID_STATE_TRANSITION',
+      message: msg.replace('INVALID_STATE:', '').trim()
+    });
+  }
+
+  if (
+    msg.includes('maintenance') ||
+    msg.includes('exceeds room') ||
+    msg.includes('Minimum booking duration') ||
+    msg.includes('Maximum single booking duration') ||
+    msg.includes('Start time must be earlier') ||
+    msg.includes('holiday') ||
+    msg.includes('not open for bookings') ||
+    msg.includes('only available between') ||
+    msg.includes('days in advance') ||
+    msg.includes('Past-time reservations')
+  ) {
+    return res.status(400).json({
+      error: 'BOOKING_RULE_VIOLATION',
+      message: msg
+    });
+  }
+
+  if (err?.status === 409) {
+    return res.status(409).json({
+      error: 'BOOKING_CONFLICT',
+      message: msg || 'Time slot conflict detected.'
     });
   }
 
   console.error('Unhandled API Error:', err);
   const isProduction = process.env.NODE_ENV === 'production';
 
-  res.status(500).json({
+  return res.status(500).json({
     error: 'INTERNAL_SERVER_ERROR',
-    message: isProduction ? 'An unexpected server error occurred.' : err.message
+    message: isProduction ? 'An unexpected server error occurred.' : msg || 'Server error'
   });
 }

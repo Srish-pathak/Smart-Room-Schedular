@@ -84,7 +84,7 @@ export function Login({
     } else {
       setLoading(true);
       try {
-        await signIn(email, password, rememberMe);
+        await signIn(email, password);
       } catch (err: any) {
         console.error(err);
         setError('Email or password is incorrect. Please try again.');

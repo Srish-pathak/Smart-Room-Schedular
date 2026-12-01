@@ -11,15 +11,14 @@ interface RegisterProps {
   setPassword?: (val: string) => void;
   fullName?: string;
   setFullName?: (val: string) => void;
-  role?: 'student' | 'faculty' | 'admin' | 'user';
-  setRole?: (val: any) => void;
+  role?: 'student' | 'faculty';
+  setRole?: (val: 'student' | 'faculty') => void;
   handleCredentialsRegister?: (e: React.FormEvent) => void;
   isLoggingIn?: boolean;
 }
 
 export function Register({
   onSwitchToLogin,
-  isDarkMode,
   email: propEmail,
   setEmail: propSetEmail,
   password: propPassword,
@@ -35,7 +34,7 @@ export function Register({
   const [localFullName, setLocalFullName] = useState('');
   const [localEmail, setLocalEmail] = useState('');
   const [localPassword, setLocalPassword] = useState('');
-  const [localRole, setLocalRole] = useState<'student' | 'faculty' | 'admin'>('student');
+  const [localRole, setLocalRole] = useState<'student' | 'faculty'>('student');
 
   const fullName = propFullName !== undefined ? propFullName : localFullName;
   const setFullName = propSetFullName !== undefined ? propSetFullName : setLocalFullName;
@@ -43,10 +42,10 @@ export function Register({
   const setEmail = propSetEmail !== undefined ? propSetEmail : setLocalEmail;
   const password = propPassword !== undefined ? propPassword : localPassword;
   const setPassword = propSetPassword !== undefined ? propSetPassword : setLocalPassword;
-  
-  // Handle role mapping for 'user' to 'student' if needed
-  const mappedRole = (propRole !== undefined ? (propRole === 'user' ? 'student' : propRole) : localRole) as 'student' | 'faculty' | 'admin';
-  const setRole = propSetRole !== undefined ? (val: any) => propSetRole(val === 'student' ? 'user' : val) : setLocalRole;
+
+  const activeRole: 'student' | 'faculty' =
+    (propRole !== undefined ? (propRole === 'faculty' ? 'faculty' : 'student') : localRole);
+  const setRole = propSetRole !== undefined ? propSetRole : setLocalRole;
 
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -57,7 +56,6 @@ export function Register({
 
   const activeLoading = loading || isLoggingIn;
 
-  // Strength checks
   const getPasswordStrength = (pass: string) => {
     let score = 0;
     if (pass.length >= 8) score++;
@@ -78,33 +76,21 @@ export function Register({
     'bg-teal-500'
   ][strengthScore - 1] || 'bg-slate-200 dark:bg-slate-700';
 
-  const validateEmail = (val: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
 
     if (!fullName.trim()) {
-      setError('Please provide your full legal name.');
+      setError('Please provide your full name.');
       return;
     }
-    if (!email) {
-      setError('Please provide a valid email address.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid email address.');
       return;
     }
-    if (!validateEmail(email)) {
-      setError('Email formatting is invalid (e.g. name@iitbhu.ac.in).');
-      return;
-    }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
-      return;
-    }
-    if (strengthScore < 3) {
-      setError('Please use a stronger password (must combine uppercase, lowercase, numbers, or symbols).');
+    if (password.length < 8 || strengthScore < 3) {
+      setError('Password must be at least 8 characters and mix uppercase, lowercase, numbers, or symbols.');
       return;
     }
     if (password !== confirmPassword) {
@@ -117,16 +103,15 @@ export function Register({
         await handleCredentialsRegister(e);
         setSuccess(true);
       } catch (err: any) {
-        setError(err.message || 'Registration failed. Please make sure the email is not already registered.');
+        setError(err.message || 'Registration failed.');
       }
     } else {
       setLoading(true);
       try {
-        await signUp(email, password, fullName, mappedRole);
+        await signUp(email, password, fullName.trim(), activeRole);
         setSuccess(true);
       } catch (err: any) {
-        console.error(err);
-        setError(err.message || 'Registration failed. Please make sure the email is not already registered.');
+        setError(err.message || 'Registration failed.');
       } finally {
         setLoading(false);
       }
@@ -135,41 +120,38 @@ export function Register({
 
   return (
     <div className="w-full max-w-md mx-auto p-1 font-sans">
-      <div className="mb-5 text-center">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Create Account
-        </h2>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-          Join IIT BHU Smart Room Booking portal.
+      <div className="mb-4 text-center">
+        <h2 className="text-xl font-bold tracking-tight text-[#163C32] dark:text-white">Create Account</h2>
+        <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
+          Register as a Student or Faculty member. Administrator roles are assigned separately.
         </p>
       </div>
 
       {success ? (
-        <div className="p-4 rounded-xl border border-emerald-100 dark:border-emerald-950/30 bg-emerald-50/50 dark:bg-emerald-950/10 text-emerald-800 dark:text-emerald-400 mb-5 flex items-start gap-3">
-          <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-500 mt-0.5" />
+        <div className="p-4 rounded-xl border border-[#DCEFE5] bg-[#EAF7EF] text-[#163C32] mb-4 flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 shrink-0 text-[#218C65] mt-0.5" />
           <div>
-            <h4 className="font-semibold text-sm">Account Created!</h4>
-            <p className="text-xs text-emerald-700/90 dark:text-emerald-400/80 mt-1">
-              A secure verification link has been sent to <strong>{email}</strong>. Please check your email to authorize your booking rights.
+            <h4 className="font-semibold text-sm">Account Created</h4>
+            <p className="text-xs mt-1">
+              A verification email has been sent to <strong>{email}</strong>.
             </p>
             <button
               onClick={onSwitchToLogin}
-              className="mt-3.5 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs transition-colors duration-150"
+              className="mt-3 px-4 py-1.5 bg-[#218C65] hover:bg-[#163C32] text-white font-semibold rounded-lg text-xs cursor-pointer"
             >
-              Sign In Now
+              Sign In
             </button>
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           {error && (
-            <div className="p-3 rounded-lg border border-red-100 dark:border-red-950/30 bg-red-50/50 dark:bg-red-950/10 text-red-700 dark:text-red-400 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+            <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Full Name */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               Full Name
@@ -182,18 +164,17 @@ export function Register({
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Ramesh Kumar"
+                placeholder="e.g. Aarav Sharma"
                 required
                 disabled={activeLoading}
-                className="block w-full pl-10 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#E2EAE4] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
+                className="block w-full pl-10 pr-3 py-2 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-[#1F2937] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
               />
             </div>
           </div>
 
-          {/* Email */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Email Address
+              Campus Email
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
@@ -203,30 +184,29 @@ export function Register({
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. ramesh.kumar@iitbhu.ac.in"
+                placeholder="name@iitbhu.ac.in"
                 required
                 disabled={activeLoading}
-                className="block w-full pl-10 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#E2EAE4] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
+                className="block w-full pl-10 pr-3 py-2 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-[#1F2937] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
               />
             </div>
           </div>
 
-          {/* Role Selection */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Portal Account Role
+              Role
             </label>
-            <div className="grid grid-cols-3 gap-2">
-              {(['student', 'faculty', 'admin'] as const).map((r) => (
+            <div className="grid grid-cols-2 gap-2">
+              {(['student', 'faculty'] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRole(r)}
                   disabled={activeLoading}
-                  className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-all duration-150 cursor-pointer ${
-                    mappedRole === r
-                      ? 'bg-[#218C65] border-[#218C65] text-white shadow-xs'
-                      : 'bg-white dark:bg-slate-900 border-[#E2EAE4] dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#EAF7EF]/60 dark:hover:bg-slate-800'
+                  className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-all cursor-pointer ${
+                    activeRole === r
+                      ? 'bg-[#218C65] border-[#218C65] text-white'
+                      : 'bg-white dark:bg-[#0C1E19] border-[#E2EAE4] dark:border-[#1D453B] text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {r}
@@ -235,7 +215,6 @@ export function Register({
             </div>
           </div>
 
-          {/* Password */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               Password
@@ -251,35 +230,29 @@ export function Register({
                 placeholder="Minimum 8 characters"
                 required
                 disabled={activeLoading}
-                className="block w-full pl-10 pr-10 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#E2EAE4] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
+                className="block w-full pl-10 pr-10 py-2 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-[#1F2937] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-
-            {/* Password strength visualization */}
             {password.length > 0 && (
-              <div className="mt-2 space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500">
-                  <span>Password Strength</span>
-                  <span className="capitalize">{strengthText}</span>
+              <div className="mt-1.5 space-y-1">
+                <div className="flex justify-between text-[10px] font-semibold text-slate-500">
+                  <span>Strength</span>
+                  <span>{strengthText}</span>
                 </div>
                 <div className="h-1 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full ${strengthColor} transition-all duration-300`}
-                    style={{ width: `${(strengthScore / 5) * 100}%` }}
-                  />
+                  <div className={`h-full ${strengthColor}`} style={{ width: `${(strengthScore / 5) * 100}%` }} />
                 </div>
               </div>
             )}
           </div>
 
-          {/* Confirm Password */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               Confirm Password
@@ -295,12 +268,12 @@ export function Register({
                 placeholder="Repeat password"
                 required
                 disabled={activeLoading}
-                className="block w-full pl-10 pr-10 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#E2EAE4] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
+                className="block w-full pl-10 pr-10 py-2 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-[#1F2937] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 cursor-pointer"
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -310,65 +283,19 @@ export function Register({
           <button
             type="submit"
             disabled={activeLoading}
-            className="w-full mt-2 py-2.5 px-4 bg-[#218C65] hover:bg-[#163C32] active:bg-[#163C32] disabled:bg-[#218C65]/60 text-white rounded-lg text-sm font-semibold shadow-xs hover:shadow transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full mt-2 py-2.5 px-4 bg-[#218C65] hover:bg-[#163C32] disabled:opacity-60 text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
-            {activeLoading ? (
-              <>
-                <Loader className="w-4 h-4 animate-spin" />
-                <span>Creating Profile...</span>
-              </>
-            ) : (
-              <span>Create Account</span>
-            )}
+            {activeLoading ? <Loader className="w-4 h-4 animate-spin" /> : null}
+            <span>{activeLoading ? 'Creating Account...' : 'Create Account'}</span>
           </button>
-
-          {/* Google Account Option directly after Create Account */}
-          <div className="pt-2">
-            <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-[#E2EAE4] dark:border-slate-800"></div>
-              <span className="flex-shrink mx-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                or sign up with
-              </span>
-              <div className="flex-grow border-t border-[#E2EAE4] dark:border-slate-800"></div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onSwitchToLogin}
-              className="w-full mt-1.5 py-2.5 px-4 border border-[#E2EAE4] dark:border-slate-800 hover:bg-[#EAF7EF]/50 dark:hover:bg-slate-900 active:bg-[#EAF7EF] dark:active:bg-slate-950 text-slate-700 dark:text-slate-200 rounded-lg text-sm font-semibold shadow-xs transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <svg className="w-4 h-4 mr-1 shrink-0" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
-              </svg>
-              <span>Google Account</span>
-            </button>
-          </div>
         </form>
       )}
 
-      <div className="mt-5 pt-4 border-t border-[#E2EAE4] dark:border-slate-800/80 text-center">
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+      <div className="mt-4 pt-3 border-t border-[#E2EAE4] dark:border-[#1D453B] text-center">
+        <p className="text-xs text-slate-500">
           Already registered?{' '}
-          <button
-            onClick={onSwitchToLogin}
-            className="font-semibold text-[#218C65] dark:text-[#48B987] hover:underline transition-colors duration-150 cursor-pointer"
-          >
-            Sign In here
+          <button onClick={onSwitchToLogin} className="font-semibold text-[#218C65] hover:underline cursor-pointer">
+            Sign In
           </button>
         </p>
       </div>

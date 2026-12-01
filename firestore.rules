@@ -1,62 +1,52 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Check if user is authenticated
+
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Check if user matches document UID
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Safe retrieval of user record
     function getUserData() {
       return exists(/databases/$(database)/documents/users/$(request.auth.uid))
         ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data
         : null;
     }
 
-    // Check for administrator privileges
     function isAdmin() {
       return isAuthenticated() && (
         (getUserData() != null && getUserData().role == 'admin') ||
-        (request.auth.token.role == 'admin') ||
-        (request.auth.token.email != null && request.auth.token.email.matches('.*admin.*@iitbhu[.]ac[.]in'))
+        (request.auth.token.role == 'admin')
       );
     }
 
-    // Check for faculty privileges
-    function isFaculty() {
-      return isAuthenticated() && (
-        isAdmin() ||
-        (getUserData() != null && (getUserData().role == 'faculty' || getUserData().role == 'admin')) ||
-        (request.auth.token.role == 'faculty')
-      );
-    }
-
-    // Check if the current user created this booking
     function isBookingOwner(bookingData) {
       return isAuthenticated() && (
         bookingData.userId == request.auth.uid ||
-        bookingData.creatorEmail == request.auth.token.email ||
-        bookingData.creator_email == request.auth.token.email
+        (request.auth.token.email != null && bookingData.creatorEmail == request.auth.token.email)
       );
     }
 
-    // Enforce valid chronological time interval
     function isValidTimeInterval(data) {
       return data.startTime is string &&
              data.endTime is string &&
              data.startTime < data.endTime;
     }
 
-    // User Profiles: public directory read, owners and admins can update
+    // User Profiles: owners cannot self-promote to admin
     match /users/{userId} {
       allow read: if true;
-      allow create, update: if isOwner(userId) || isAdmin();
+      allow create: if isAdmin() || (
+        isOwner(userId) &&
+        (request.resource.data.role == 'student' || request.resource.data.role == 'faculty')
+      );
+      allow update: if isAdmin() || (
+        isOwner(userId) &&
+        request.resource.data.role == resource.data.role
+      );
       allow delete: if isAdmin();
     }
 
@@ -66,50 +56,62 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Deterministic Atomic Room Schedules & Slot Locks
+    // Institutional Config, Buildings, Departments, Holidays: public read, admin-only writes
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Maintenance Blocks: public read for availability checks, admin-only writes
+    match /room_maintenance/{blockId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Atomic Schedule Slot Locks
     match /room_schedules/{scheduleId} {
       allow read: if true;
       allow write: if isAuthenticated();
     }
 
-    // Bookings collection
+    // Bookings collection: strict lifecycle rules
     match /bookings/{bookingId} {
       allow read: if true;
-      
-      // Creation requires chronological validity and ownership
+
       allow create: if isAuthenticated() &&
                        isValidTimeInterval(request.resource.data) &&
                        (isBookingOwner(request.resource.data) || isAdmin()) &&
-                       (isAdmin() || request.resource.data.status == 'Pending' || request.resource.data.status == 'Approved');
-      
-      // Updates: Admins can update any field (approvals/rejections);
-      // Owners can update their own pending requests or check-in state
-      allow update: if isAdmin() || 
-                       (isBookingOwner(resource.data) && isValidTimeInterval(request.resource.data) &&
-                        (resource.data.status == 'Pending' || request.resource.data.status == resource.data.status));
+                       (
+                         isAdmin() ||
+                         request.resource.data.status == 'Pending' ||
+                         (
+                           request.resource.data.status == 'Approved' &&
+                           exists(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)) &&
+                           get(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.requiresApproval == false
+                         )
+                       );
 
-      // Deletions: Admins or the booking creator
-      allow delete: if isAdmin() || isBookingOwner(resource.data);
+      allow update: if isAdmin() || (
+        isBookingOwner(resource.data) &&
+        isValidTimeInterval(request.resource.data) &&
+        (
+          request.resource.data.status == 'Cancelled' &&
+          (resource.data.status == 'Pending' || resource.data.status == 'Approved')
+        )
+      );
+
+      allow delete: if isAdmin();
     }
 
-    // Notification Feed: notifications dispatched and dismissed by authenticated users
     match /notifications/{notificationId} {
-      allow read: if true;
+      allow read: if isAuthenticated();
       allow write: if isAuthenticated();
     }
 
-    // Immutable Audit Logs: append-only, read-restricted to admin
     match /audit_logs/{logId} {
       allow read: if isAdmin();
       allow create: if isAuthenticated();
-      allow update, delete: if false; // Append-only immutable logs
-    }
-
-    // Campus Facility Maintenance & Issue Feedback
-    match /feedback/{feedbackId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
-      allow update, delete: if isAdmin();
+      allow update, delete: if false;
     }
   }
 }

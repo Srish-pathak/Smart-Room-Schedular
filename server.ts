@@ -1,94 +1,53 @@
 import express from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
-import { v1Router } from './src/server/routes/v1';
-import { errorHandler } from './src/server/middleware/errorHandler';
-import { handleAiRecommend } from './src/server/aiRecommend';
+import { createApiApp } from './src/server/app';
 
-const app = express();
+const app = createApiApp();
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 
-// Security hardening headers
-app.disable('x-powered-by');
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  next();
-});
-
-// Enforce request size boundaries to prevent payload flood attacks
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true, limit: '1mb' }));
-
-// Mount Versioned API Tier
-app.use('/api/v1', v1Router);
-
-// Backwards-compatible legacy routes
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
-  });
-});
-
-app.post('/api/ai/recommend', async (req, res, next) => {
-  try {
-    const result = await handleAiRecommend(req.body);
-    return res.json(result);
-  } catch (error: any) {
-    console.error('AI Recommendation Error:', error);
-    return res.status(400).json({ 
-      error: 'Failed to process AI recommendation', 
-      details: error.message 
-    });
-  }
-});
-
-// Central API Error Handler
-app.use(errorHandler);
-
-const isProduction = process.env.NODE_ENV === 'production' || 
+const isProduction =
+  process.env.NODE_ENV === 'production' ||
   (typeof __filename !== 'undefined' && (__filename.includes('dist') || __filename.endsWith('.cjs')));
 
 async function bootstrap() {
   if (!isProduction) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'spa'
     });
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    // Cache static fingerprinted assets for 1 year in production
-    app.use(express.static(distPath, {
-      maxAge: '1d',
-      setHeaders(res, filePath) {
-        if (filePath.includes(path.sep + 'assets' + path.sep)) {
-          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    app.use(
+      express.static(distPath, {
+        maxAge: '1d',
+        setHeaders(res, filePath) {
+          if (filePath.includes(path.sep + 'assets' + path.sep)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
         }
-      }
-    }));
+      })
+    );
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
   const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Smart Room Scheduler API & Web running on http://localhost:${PORT} [${isProduction ? 'production' : 'development'}]`);
+    console.log(
+      `🚀 Campus Room Scheduler API & Web running on http://localhost:${PORT} [${
+        isProduction ? 'production' : 'development'
+      }]`
+    );
   });
 
   const gracefulShutdown = (signal: string) => {
     console.log(`\n${signal} received. Closing HTTP server gracefully...`);
     server.close(() => {
-      console.log('HTTP server closed. Exiting process.');
       process.exit(0);
     });
     setTimeout(() => {
-      console.error('Could not close connections in time, forcefully shutting down');
       process.exit(1);
     }, 10000);
   };
@@ -97,7 +56,7 @@ async function bootstrap() {
   process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 }
 
-bootstrap().catch(err => {
+bootstrap().catch((err) => {
   console.error('Failed to start server:', err);
   process.exit(1);
 });

@@ -1,12 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { dbManager, SEED_ROOMS } from '../db';
 
-describe('Concurrency Engine & Booking Mutex', () => {
-  const targetRoom = SEED_ROOMS[0]; // Seminar Hall A
+describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
+  beforeEach(() => {
+    dbManager.resetMemoryStore();
+  });
 
-  it('guarantees serializability under concurrent load: exactly 1 succeeds and 4 receive 409 Conflict', async () => {
-    const startTime = '2026-12-05T14:00:00.000Z';
-    const endTime = '2026-12-05T15:30:00.000Z';
+  it('guarantees serializability under concurrent load: exactly 1 succeeds and 4 receive BOOKING_CONFLICT', async () => {
+    const targetRoom = SEED_ROOMS[0]; // requiresApproval: false
+    const startTime = '2026-12-20T14:00:00.000Z';
+    const endTime = '2026-12-20T15:30:00.000Z';
 
     const concurrentRequests = Array.from({ length: 5 }, (_, i) => ({
       roomId: targetRoom.id,
@@ -16,94 +19,130 @@ describe('Concurrency Engine & Booking Mutex', () => {
       startTime,
       endTime,
       creatorName: `Contender ${i + 1}`,
-      creatorEmail: `contender${i + 1}@university.edu`,
+      creatorEmail: `contender${i + 1}@iitbhu.ac.in`,
       attendeeCount: 30
     }));
 
-    // Fire 5 requests simultaneously in parallel
     const results = await Promise.all(
-      concurrentRequests.map(req => dbManager.createBookingAtomic(req))
+      concurrentRequests.map((req) => dbManager.createBookingAtomic(req))
     );
 
-    const successes = results.filter(r => r.success);
-    const conflicts = results.filter(r => !r.success);
+    const successes = results.filter((r) => r.success);
+    const conflicts = results.filter((r) => !r.success);
 
-    // Concurrency Invariant: Exactly 1 succeeds, 4 are rejected
     expect(successes.length).toBe(1);
     expect(conflicts.length).toBe(4);
 
     const firstConflict = conflicts[0];
     if (firstConflict && 'conflict' in firstConflict) {
-      const conflictData = firstConflict.conflict;
-      expect(conflictData.code).toBe('BOOKING_CONFLICT');
-      expect(conflictData.conflictingBooking.startTime).toBe(startTime);
-      expect(conflictData.conflictingBooking.endTime).toBe(endTime);
-      expect(Array.isArray(conflictData.sisterRooms)).toBe(true);
-      expect(conflictData.nextAvailableSlot?.startTime).toBe(endTime);
+      expect(firstConflict.conflict.code).toBe('BOOKING_CONFLICT');
+      expect(firstConflict.conflict.conflictingBooking.startTime).toBe(startTime);
+      expect(firstConflict.conflict.conflictingBooking.endTime).toBe(endTime);
+      expect(Array.isArray(firstConflict.conflict.sisterRooms)).toBe(true);
+      expect(firstConflict.conflict.nextAvailableSlot?.startTime).toBe(endTime);
     }
   });
 
   it('permits adjacent back-to-back half-open intervals [start, end) without conflict', async () => {
-    const room = SEED_ROOMS[1]; // Seminar Hall B
+    const room = SEED_ROOMS[1]; // S-201, bufferMinutes: 0
 
     const booking1 = await dbManager.createBookingAtomic({
       roomId: room.id,
       userId: 'usr-student-1',
       title: 'Morning Seminar',
-      startTime: '2026-12-06T10:00:00.000Z',
-      endTime: '2026-12-06T11:00:00.000Z',
+      startTime: '2026-12-21T10:00:00.000Z',
+      endTime: '2026-12-21T11:00:00.000Z',
       creatorName: 'Alice',
-      creatorEmail: 'alice@university.edu'
+      creatorEmail: 'alice@iitbhu.ac.in'
     });
 
-    // Exact adjacent slot: starts exactly when booking1 ends
     const booking2 = await dbManager.createBookingAtomic({
       roomId: room.id,
       userId: 'usr-faculty-1',
       title: 'Midday Lecture',
-      startTime: '2026-12-06T11:00:00.000Z',
-      endTime: '2026-12-06T12:00:00.000Z',
+      startTime: '2026-12-21T11:00:00.000Z',
+      endTime: '2026-12-21T12:00:00.000Z',
       creatorName: 'Prof. Davis',
-      creatorEmail: 'davis@university.edu'
+      creatorEmail: 'davis@iitbhu.ac.in'
     });
 
     expect(booking1.success).toBe(true);
     expect(booking2.success).toBe(true);
   });
 
-  it('rejects partial overlap spanning the midpoint of an existing reservation', async () => {
-    const room = SEED_ROOMS[2]; // Computer Lab 1
+  it('enforces explicit turnover bufferMinutes when configured on a room', async () => {
+    const room = SEED_ROOMS[1];
+    await dbManager.updateRoom(
+      room.id,
+      { bufferMinutes: 15 },
+      { id: 'usr-admin', email: 'admin@iitbhu.ac.in' }
+    );
 
-    const primary = await dbManager.createBookingAtomic({
+    const booking1 = await dbManager.createBookingAtomic({
       roomId: room.id,
-      userId: 'usr-faculty-1',
-      title: 'Lab Session Alpha',
-      startTime: '2026-12-07T13:00:00.000Z',
-      endTime: '2026-12-07T15:00:00.000Z',
-      creatorName: 'Dr. Evans',
-      creatorEmail: 'evans@university.edu'
+      userId: 'usr-student-1',
+      title: 'Session With Buffer',
+      startTime: '2026-12-22T10:00:00.000Z',
+      endTime: '2026-12-22T11:00:00.000Z',
+      creatorName: 'Alice',
+      creatorEmail: 'alice@iitbhu.ac.in'
     });
-    expect(primary.success).toBe(true);
+    expect(booking1.success).toBe(true);
 
-    // Overlapping interval: 14:00 - 16:00
-    const overlapping = await dbManager.createBookingAtomic({
+    // 11:00 violates 15-minute turnover buffer
+    const immediateNext = await dbManager.createBookingAtomic({
       roomId: room.id,
       userId: 'usr-student-2',
-      title: 'Overlapping Session',
-      startTime: '2026-12-07T14:00:00.000Z',
-      endTime: '2026-12-07T16:00:00.000Z',
+      title: 'Too Close Session',
+      startTime: '2026-12-22T11:00:00.000Z',
+      endTime: '2026-12-22T12:00:00.000Z',
       creatorName: 'Bob',
-      creatorEmail: 'bob@university.edu'
+      creatorEmail: 'bob@iitbhu.ac.in'
+    });
+    expect(immediateNext.success).toBe(false);
+
+    // 11:15 respects 15-minute buffer -> succeeds
+    const afterBuffer = await dbManager.createBookingAtomic({
+      roomId: room.id,
+      userId: 'usr-student-2',
+      title: 'After Buffer Session',
+      startTime: '2026-12-22T11:15:00.000Z',
+      endTime: '2026-12-22T12:15:00.000Z',
+      creatorName: 'Bob',
+      creatorEmail: 'bob@iitbhu.ac.in'
+    });
+    expect(afterBuffer.success).toBe(true);
+  });
+
+  it('rejects bookings overlapping a scheduled maintenance block', async () => {
+    const room = SEED_ROOMS[0];
+    await dbManager.createMaintenanceBlock(
+      {
+        roomId: room.id,
+        startTime: '2026-12-23T09:00:00.000Z',
+        endTime: '2026-12-23T12:00:00.000Z',
+        reason: 'Acoustic panel calibration'
+      },
+      { id: 'usr-admin', email: 'admin@iitbhu.ac.in' }
+    );
+
+    const res = await dbManager.createBookingAtomic({
+      roomId: room.id,
+      userId: 'usr-student-1',
+      title: 'Guest Lecture',
+      startTime: '2026-12-23T10:00:00.000Z',
+      endTime: '2026-12-23T11:00:00.000Z',
+      creatorName: 'Student',
+      creatorEmail: 'student@iitbhu.ac.in'
     });
 
-    expect(overlapping.success).toBe(false);
-    if ('conflict' in overlapping) {
-      expect(overlapping.conflict.code).toBe('BOOKING_CONFLICT');
-      expect(overlapping.conflict.conflictingBooking.title).toBe('Lab Session Alpha');
+    expect(res.success).toBe(false);
+    if ('conflict' in res) {
+      expect(res.conflict.code).toBe('MAINTENANCE_CONFLICT');
     }
   });
 
-  it('prevents reservation when room is marked for maintenance', async () => {
+  it('prevents reservation when room operationalStatus is maintenance', async () => {
     const room = SEED_ROOMS[3];
     await dbManager.updateRoomStatus(room.id, { maintenanceStatus: 'maintenance' });
 
@@ -112,46 +151,62 @@ describe('Concurrency Engine & Booking Mutex', () => {
         roomId: room.id,
         userId: 'usr-student-1',
         title: 'Emergency Lab Session',
-        startTime: '2026-12-08T10:00:00.000Z',
-        endTime: '2026-12-08T11:00:00.000Z',
+        startTime: '2026-12-24T10:00:00.000Z',
+        endTime: '2026-12-24T11:00:00.000Z',
         creatorName: 'Charlie',
-        creatorEmail: 'charlie@university.edu'
+        creatorEmail: 'charlie@iitbhu.ac.in'
       })
     ).rejects.toThrow('maintenance');
-
-    // Restore operational status
-    await dbManager.updateRoomStatus(room.id, { maintenanceStatus: 'operational' });
   });
 
   it('allows reservation after cancellation frees up the time slot', async () => {
-    const room = SEED_ROOMS[4]; // Executive Conference Room
+    const room = SEED_ROOMS[5]; // requiresApproval: false
 
     const booking = await dbManager.createBookingAtomic({
       roomId: room.id,
       userId: 'usr-faculty-1',
       title: 'Initial Conference',
-      startTime: '2026-12-09T09:00:00.000Z',
-      endTime: '2026-12-09T10:30:00.000Z',
+      startTime: '2026-12-25T09:00:00.000Z',
+      endTime: '2026-12-25T10:30:00.000Z',
       creatorName: 'Dr. Jenkins',
-      creatorEmail: 'jenkins@university.edu'
+      creatorEmail: 'jenkins@iitbhu.ac.in'
     });
     expect(booking.success).toBe(true);
 
     if (booking.success) {
-      // Cancel the booking
-      await dbManager.cancelBooking(booking.booking.id, 'usr-faculty-1');
+      await dbManager.cancelBooking(booking.booking.id, 'usr-faculty-1', false, 'jenkins@iitbhu.ac.in');
 
-      // Re-booking the same slot should now succeed
       const rebooking = await dbManager.createBookingAtomic({
         roomId: room.id,
         userId: 'usr-student-3',
-        title: 'Second Attempt Conference',
-        startTime: '2026-12-09T09:00:00.000Z',
-        endTime: '2026-12-09T10:30:00.000Z',
+        title: 'Second Attempt Session',
+        startTime: '2026-12-25T09:00:00.000Z',
+        endTime: '2026-12-25T10:30:00.000Z',
         creatorName: 'Diana',
-        creatorEmail: 'diana@university.edu'
+        creatorEmail: 'diana@iitbhu.ac.in'
       });
       expect(rebooking.success).toBe(true);
     }
+  });
+
+  it('blocks non-admin bookings on configured institutional holidays', async () => {
+    const room = SEED_ROOMS[0];
+    await dbManager.updateConfig(
+      { holidays: [{ id: 'hol-1', date: '2026-12-26', name: 'Campus Foundation Day' }] },
+      { id: 'usr-admin', email: 'admin@iitbhu.ac.in' }
+    );
+
+    await expect(
+      dbManager.createBookingAtomic({
+        roomId: room.id,
+        userId: 'usr-student-1',
+        title: 'Holiday Meeting',
+        startTime: '2026-12-26T10:00:00.000Z',
+        endTime: '2026-12-26T11:00:00.000Z',
+        creatorName: 'Student',
+        creatorEmail: 'student@iitbhu.ac.in',
+        isAdmin: false
+      })
+    ).rejects.toThrow('holiday');
   });
 });

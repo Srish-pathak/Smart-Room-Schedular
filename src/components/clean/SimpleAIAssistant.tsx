@@ -1,226 +1,283 @@
-import React, { useState } from 'react';
-import { Sparkles, Users, Clock, Building, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Sparkles, Users, Building, ArrowRight, AlertCircle, Calendar, Clock, CheckCircle2, Info } from 'lucide-react';
 import { Room } from '../../types';
+import { apiClient } from '../../lib/apiClient';
 
 interface SimpleAIAssistantProps {
   rooms: Room[];
-  onBookRoom: (room: Room) => void;
+  onBookRoom: (room: Room, slot?: { date: string; startTime: string; endTime: string }) => void;
 }
 
-export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({
-  rooms,
-  onBookRoom
-}) => {
+export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({ rooms, onBookRoom }) => {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+
   const [prompt, setPrompt] = useState('');
+  const [date, setDate] = useState(todayStr);
+  const [startTime, setStartTime] = useState('10:00');
+  const [endTime, setEndTime] = useState('11:00');
+  const [attendeeCount, setAttendeeCount] = useState(25);
+  const [building, setBuilding] = useState('all');
+  const [roomType, setRoomType] = useState('all');
+  const [requiredEquipment, setRequiredEquipment] = useState<string[]>([]);
+
   const [isLoading, setIsLoading] = useState(false);
-  const [recommendations, setRecommendations] = useState<any[] | null>(null);
+  const [responseData, setResponseData] = useState<any | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const samplePrompts = [
-    'I need a room for 10 people tomorrow with a projector.',
-    'Quiet conference room for 4 people with video conferencing.',
-    'Workstation lab for 30+ students with high-speed LAN.'
-  ];
+  const buildings = useMemo(() => Array.from(new Set(rooms.map((r) => r.building).filter(Boolean))).sort(), [rooms]);
+  const roomTypes = useMemo(() => Array.from(new Set(rooms.map((r) => r.roomType).filter(Boolean))).sort(), [rooms]);
+  const equipmentChoices = ['Projector', 'Smart Board', 'Video Conferencing', 'AC', 'Workstations', 'Whiteboard', 'Wi-Fi'];
 
-  const handleQuery = async (queryText?: string) => {
-    const textToSearch = queryText || prompt;
-    if (!textToSearch.trim()) return;
+  const toggleEquipment = (tag: string) => {
+    setRequiredEquipment((prev) => (prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag]));
+  };
+
+  const handleRecommend = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (startTime >= endTime) {
+      setErrorMsg('Start time must be earlier than end time.');
+      return;
+    }
 
     setIsLoading(true);
     setErrorMsg(null);
-    setRecommendations(null);
+    setResponseData(null);
 
     try {
-      const res = await fetch('/api/v1/ai/recommend', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: textToSearch.trim() })
+      const startIso = new Date(`${date}T${startTime}:00+05:30`).toISOString();
+      const endIso = new Date(`${date}T${endTime}:00+05:30`).toISOString();
+
+      const data = await apiClient.recommendRoom({
+        prompt: prompt.trim() || `Session for ${attendeeCount} attendees`,
+        attendeeCount,
+        requiredFeatures: requiredEquipment,
+        building: building !== 'all' ? building : undefined,
+        roomType: roomType !== 'all' ? roomType : undefined,
+        date,
+        startTime: startIso,
+        endTime: endIso
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        const recRoom = rooms.find(r => r.id === data.recommendedRoomId) || rooms[0];
-        const altRoom = rooms.find(r => r.id === data.alternativeRoomId) || rooms[1];
-        const thirdRoom = rooms.find(r => r.id !== recRoom?.id && r.id !== altRoom?.id) || rooms[2];
-
-        const recs = [
-          {
-            room: recRoom,
-            reason: data.reasoning || `Optimal capacity and amenities match for your query.`,
-            matchTier: 'Top Match'
-          },
-          {
-            room: altRoom,
-            reason: `Excellent alternative with flexible seating and standard multimedia setup.`,
-            matchTier: 'Alternative'
-          },
-          {
-            room: thirdRoom,
-            reason: `Great secondary option with high availability in campus directory.`,
-            matchTier: 'Nearby Option'
-          }
-        ].filter(item => Boolean(item.room));
-
-        setRecommendations(recs);
-      } else {
-        generateLocalFallback(textToSearch);
-      }
-    } catch {
-      generateLocalFallback(textToSearch);
+      setResponseData(data);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Unable to compute room recommendation.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const generateLocalFallback = (queryText: string) => {
-    const q = queryText.toLowerCase();
-    const sorted = [...rooms].sort((a, b) => {
-      let scoreA = 0;
-      let scoreB = 0;
-      if (q.includes('lab') && (a.category?.toLowerCase().includes('lab') || a.roomType?.toLowerCase().includes('lab'))) scoreA += 5;
-      if (q.includes('conference') && a.category?.toLowerCase().includes('conference')) scoreA += 5;
-      if (q.includes('projector') && a.features?.some(f => f.toLowerCase().includes('projector'))) scoreA += 3;
-      return scoreB - scoreA;
-    });
-
-    const top3 = sorted.slice(0, 3).map((r, idx) => ({
-      room: r,
-      reason: `Matches your requested capacity and specifications with instant slot availability.`,
-      matchTier: idx === 0 ? 'Top Match' : idx === 1 ? 'Alternative' : 'Nearby Option'
-    }));
-
-    setRecommendations(top3);
-  };
-
   return (
-    <div className="space-y-6 max-w-3xl mx-auto pb-12">
-      {/* Header */}
-      <div className="text-center space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF7EF] dark:bg-emerald-950/60 text-[#218C65] dark:text-[#48B987] text-xs font-semibold mb-1 border border-[#DCEFE5] dark:border-emerald-800">
+    <div className="space-y-6 max-w-4xl mx-auto pb-12">
+      <div className="space-y-1">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF7EF] text-[#218C65] text-xs font-semibold border border-[#DCEFE5]">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>AI Room Assistant</span>
+          <span>Availability-Aware Room Allocator</span>
         </div>
-        <h1 className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] tracking-tight">Smart Room Recommendations</h1>
-        <p className="text-xs md:text-sm text-[#64748B] dark:text-[#94A3B8]">Tell us what kind of room you need in plain words, and our assistant will find the best space.</p>
+        <h1 className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] tracking-tight">
+          Smart Room Allocator
+        </h1>
+        <p className="text-xs md:text-sm text-[#64748B]">
+          Recommends rooms strictly verified against real booking schedules, maintenance windows, capacity, and equipment.
+        </p>
       </div>
 
-      {/* Input Box Card */}
-      <div className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-6 shadow-sm space-y-4 transition-all">
-        <div className="relative">
+      <form
+        onSubmit={handleRecommend}
+        className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-6 shadow-xs space-y-4"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="space-y-1">
+            <label className="text-xs font-semibold flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-[#218C65]" />
+              <span>Date</span>
+            </label>
+            <input
+              type="date"
+              value={date}
+              min={todayStr}
+              onChange={(e) => setDate(e.target.value)}
+              className="w-full px-3 py-2 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-semibold flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-[#218C65]" />
+              <span>Start Time</span>
+            </label>
+            <input
+              type="time"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+              className="w-full px-3 py-2 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-semibold flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-[#218C65]" />
+              <span>End Time</span>
+            </label>
+            <input
+              type="time"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+              className="w-full px-3 py-2 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-semibold flex items-center gap-1">
+              <Users className="w-3.5 h-3.5 text-[#218C65]" />
+              <span>Attendees</span>
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={2000}
+              value={attendeeCount}
+              onChange={(e) => setAttendeeCount(Number(e.target.value))}
+              className="w-full px-3 py-2 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="space-y-1">
+            <label className="text-xs font-semibold">Preferred Building (Optional)</label>
+            <select
+              value={building}
+              onChange={(e) => setBuilding(e.target.value)}
+              className="w-full px-3 py-2 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs"
+            >
+              <option value="all">Any Building</option>
+              {buildings.map((b) => (
+                <option key={b} value={b}>{b}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-semibold">Preferred Room Type (Optional)</label>
+            <select
+              value={roomType}
+              onChange={(e) => setRoomType(e.target.value)}
+              className="w-full px-3 py-2 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs"
+            >
+              <option value="all">Any Room Type</option>
+              {roomTypes.map((rt) => (
+                <option key={rt} value={rt}>{rt}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold">Required Equipment</label>
+          <div className="flex flex-wrap gap-1.5">
+            {equipmentChoices.map((eq) => {
+              const active = requiredEquipment.includes(eq);
+              return (
+                <button
+                  key={eq}
+                  type="button"
+                  onClick={() => toggleEquipment(eq)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border cursor-pointer ${
+                    active ? 'bg-[#218C65] text-white border-[#218C65]' : 'bg-[#EAF7EF]/60 text-[#163C32] border-[#DCEFE5]'
+                  }`}
+                >
+                  {eq}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-xs font-semibold">Event Purpose / Natural Language Notes</label>
           <textarea
-            rows={3}
-            placeholder="Tell me what kind of room you need... (e.g. I need a room for 10 people tomorrow with a projector)"
+            rows={2}
+            placeholder="e.g. Research paper seminar with live video conferencing and projector..."
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleQuery();
-              }
-            }}
-            className="w-full p-4 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-slate-700 rounded-xl text-xs text-[#1F2937] dark:text-[#F7FAF8] focus:outline-hidden focus:ring-2 focus:ring-[#218C65] resize-none transition-all"
+            className="w-full p-3 bg-[#F3F7F4]/60 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-xl text-xs resize-none"
           />
         </div>
 
-        {/* Example prompts */}
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[#64748B] dark:text-slate-500 font-medium">Examples:</span>
-          {samplePrompts.map((example, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => {
-                setPrompt(example);
-                handleQuery(example);
-              }}
-              className="text-xs text-[#163C32] dark:text-slate-300 bg-[#EAF7EF]/70 dark:bg-slate-800 hover:bg-[#EAF7EF] hover:border-[#218C65]/30 border border-[#DCEFE5] dark:border-slate-700 px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
-            >
-              "{example}"
-            </button>
-          ))}
-        </div>
-
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-end">
           <button
-            onClick={() => handleQuery()}
-            disabled={isLoading || !prompt.trim()}
-            className="w-full sm:w-auto px-6 py-2.5 bg-[#218C65] hover:bg-[#163C32] disabled:opacity-50 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            type="submit"
+            disabled={isLoading}
+            className="px-6 py-2.5 bg-[#218C65] hover:bg-[#163C32] disabled:opacity-50 text-white text-xs font-semibold rounded-xl flex items-center gap-2 cursor-pointer"
           >
-            {isLoading ? (
-              <>
-                <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                <span>Finding best rooms...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4" />
-                <span>Find Room</span>
-              </>
-            )}
+            <Sparkles className="w-4 h-4" />
+            <span>{isLoading ? 'Analyzing Availability...' : 'Recommend Available Rooms'}</span>
           </button>
         </div>
-      </div>
+      </form>
 
-      {/* Error state */}
       {errorMsg && (
-        <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+        <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* Recommendations List */}
-      {recommendations && (
-        <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 px-1">Top Recommended Spaces</h2>
+      {responseData && (
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-[#EAF7EF] dark:bg-[#132D26] border border-[#DCEFE5] dark:border-[#1D453B] space-y-1.5 text-xs">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <span className="font-bold text-[#163C32] dark:text-[#EAF7EF] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#218C65]" />
+                Allocation Analysis ({responseData.source === 'gemini_ai' ? 'Gemini AI + Verified Schedule' : 'Deterministic Scoring Engine'})
+              </span>
+              <span className="text-[11px] font-medium text-[#218C65]">
+                {responseData.availabilityChecked ? 'Slot availability verified' : 'Directory evaluated'}
+              </span>
+            </div>
+            <p className="text-[#1F2937] dark:text-slate-200">{responseData.reasoning}</p>
+            <p className="text-[11px] text-[#64748B] flex items-center gap-1 pt-1">
+              <Info className="w-3.5 h-3.5 shrink-0" />
+              <span>{responseData.disclaimer}</span>
+            </p>
+          </div>
 
-          <div className="space-y-3.5">
-            {recommendations.map((rec, idx) => {
-              const r = rec.room;
-              if (!r) return null;
-              const amenities = (r.features || r.facilities || []).slice(0, 4);
-
+          <div className="space-y-3">
+            {(responseData.rankedRooms || []).map((rec: any, idx: number) => {
+              const room = rooms.find((r) => r.id === rec.roomId);
+              if (!room) return null;
               return (
                 <div
-                  key={r.id || idx}
-                  className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-5 shadow-sm hover:border-[#218C65]/40 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  key={room.id}
+                  className="bg-white dark:bg-[#132D26] border border-[#E2EAE4] dark:border-[#1D453B] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
                 >
-                  <div className="space-y-2 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-semibold bg-[#EAF7EF] dark:bg-emerald-950 text-[#218C65] dark:text-[#48B987] border border-[#DCEFE5] dark:border-emerald-800 px-2 py-0.5 rounded-full">
-                        {rec.matchTier}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF7EF] text-[#218C65]">
+                        #{idx + 1} Match • Score {rec.score}
                       </span>
-                      <h3 className="font-bold text-[#163C32] dark:text-[#EAF7EF] text-base">{r.name}</h3>
+                      <h3 className="font-bold text-base text-[#163C32] dark:text-[#EAF7EF]">{room.name}</h3>
                     </div>
-
-                    <p className="text-xs text-[#163C32] dark:text-slate-300 bg-[#EAF7EF]/50 dark:bg-slate-800/80 border border-[#DCEFE5] dark:border-slate-800 p-2.5 rounded-xl font-medium">
-                      💡 {rec.reason}
+                    <p className="text-xs text-[#64748B] flex items-center gap-3">
+                      <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-[#218C65]" /> {room.capacity} seats</span>
+                      <span className="flex items-center gap-1"><Building className="w-3.5 h-3.5" /> {room.building}</span>
                     </p>
-
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-slate-400 pt-1">
-                      <span className="flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-[#218C65]" />
-                        {r.capacity} seats
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Building className="w-3.5 h-3.5 text-[#64748B]" />
-                        {r.building || 'Campus'}
-                      </span>
-                      {amenities.length > 0 && (
-                        <span className="text-[#64748B] dark:text-slate-500">• {amenities.join(', ')}</span>
-                      )}
-                    </div>
+                    {rec.reasons?.length > 0 && (
+                      <p className="text-[11px] text-[#1F2937] dark:text-slate-300">
+                        Why selected: {rec.reasons.join(' • ')}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2EAE4] dark:border-slate-800">
-                    <button
-                      onClick={() => onBookRoom(r)}
-                      className="w-full sm:w-auto px-5 py-2.5 bg-[#218C65] hover:bg-[#163C32] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <span>Book This Room</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => onBookRoom(room, { date, startTime, endTime })}
+                    className="px-4 py-2.5 bg-[#218C65] hover:bg-[#163C32] text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    <span>Request Booking</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               );
             })}

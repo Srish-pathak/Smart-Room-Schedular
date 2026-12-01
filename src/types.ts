@@ -1,106 +1,186 @@
+export type RoomType =
+  | 'Lecture Hall'
+  | 'Classroom'
+  | 'Seminar Room'
+  | 'Conference Room'
+  | 'Laboratory'
+  | 'Meeting Room';
+
+export type OperationalStatus =
+  | 'available'
+  | 'maintenance'
+  | 'unavailable'
+  | 'decommissioned';
+
+export type BookingType =
+  | 'Academic'
+  | 'Meeting'
+  | 'Seminar'
+  | 'Workshop'
+  | 'Event'
+  | 'Research';
+
+export type BookingLifecycleStatus =
+  | 'Pending'
+  | 'Approved'
+  | 'Rejected'
+  | 'Cancelled'
+  | 'Completed';
+
+export interface AvailabilitySchedule {
+  openDays: number[]; // 0 = Sun ... 6 = Sat
+  startHour: string;  // "08:00"
+  endHour: string;    // "21:00"
+}
+
 export interface Room {
   id: string;
   name: string;
   roomName?: string;
   roomNumber?: string;
+  building?: string;
+  buildingId?: string;
+  department?: string;
+  departmentId?: string;
+  floor?: string | number;
+  roomType?: RoomType | string;
+  category?: string;
   capacity: number;
-  status: 'available' | 'booked' | 'expiring_soon';
+  amenities?: string[];
+  equipment?: string[];
   features: string[];
   facilities?: string[];
+  seatingArrangement?: string;
+  accessibilityInfo?: string;
+  description?: string;
+  operationalStatus?: OperationalStatus;
+  status: 'available' | 'booked' | 'expiring_soon' | 'maintenance' | 'unavailable';
+  isActive?: boolean;
+  requiresApproval?: boolean;
+  bufferMinutes?: number;
+  buffer_time?: number;
+  availabilitySchedule?: AvailabilitySchedule;
   image: string;
   color: string;
-  building?: string;
-  category?: 'Seminar Hall' | 'Conference Room' | 'Classroom' | 'Lab' | 'Meeting Room' | 'Auditorium' | string;
-  roomType?: 'Seminar Hall' | 'Conference Room' | 'Classroom' | 'Lab' | 'Meeting Room' | 'Auditorium' | string;
-  floor?: string;
   bestFor?: string;
   contactDepartment?: string;
-  department?: string;
-  buffer_time?: number;
-  rating?: number;
-  favorite_count?: number;
-  isVerified?: boolean;
-  verificationSource?: string;
-  missingInfo?: string[];
+  isSampleData?: boolean;
+  isAvailableForSlot?: boolean;
+  slotConflictReason?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Booking {
   id: string;
-  roomName: string;
-  summary: string;
-  startTime: string;
-  endTime: string;
-  creatorName: string;
-  creatorEmail: string;
-  facultyId?: string;
-  attendeeEmail?: string;
-  eventId?: string;
-  agenda?: string;
-  google_event_id?: string | null;
-  google_calendar_link?: string | null;
-  google_meet_link?: string | null;
-  google_sync_status?: string;
-  google_sync_error?: string | null;
+  roomId?: string;
   room_id?: string;
+  roomName: string;
   room_name?: string;
-  start_time?: string;
-  end_time?: string;
-  creator_name?: string;
-  creator_email?: string;
-  faculty_id?: string;
-  attendee_email?: string;
-  status?: 'Pending' | 'Approved' | 'Rejected';
-  rejectionReason?: string;
-  rejection_reason?: string;
+  roomBuilding?: string;
+  roomNumber?: string;
   userId?: string;
   user_id?: string;
-  date?: string;
+  title?: string;
+  summary: string;
   purpose?: string;
-  roomId?: string;
+  bookingType?: BookingType | string;
+  attendeeCount?: number;
+  startTime: string;
+  start_time?: string;
+  endTime: string;
+  end_time?: string;
+  date?: string;
+  status: BookingLifecycleStatus;
+  creatorName: string;
+  creator_name?: string;
+  creatorEmail: string;
+  creator_email?: string;
+  rejectionReason?: string;
+  rejection_reason?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  cancelledAt?: string;
   checkedIn?: boolean;
   checkInTime?: string;
-  attendees?: string[];
-  isRecurring?: boolean;
-  recurrenceRule?: string;
+  googleCalendarUrl?: string;
+  icsDownloadUrl?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface NotificationItem {
-  id: string;
-  title: string;
-  message: string;
-  timestamp: string;
-  read: boolean;
-  type: 'approval' | 'rejection' | 'confirmation' | 'reminder' | 'sync' | 'system';
-  bookingId?: string;
-  emailSent?: boolean;
-}
-
-export interface WaitlistEntry {
+export interface MaintenanceBlock {
   id: string;
   roomId: string;
-  roomName: string;
-  userName: string;
-  userEmail: string;
-  desiredStartTime: string;
-  desiredEndTime: string;
-  status: 'waiting' | 'notified' | 'cancelled';
+  roomName?: string;
+  startTime: string;
+  endTime: string;
+  reason: string;
+  createdBy?: string;
   createdAt: string;
+}
+
+export interface BuildingConfig {
+  id: string;
+  name: string;
+  code: string;
+  floors: number;
+  address?: string;
+  isActive?: boolean;
+}
+
+export interface DepartmentConfig {
+  id: string;
+  name: string;
+  code: string;
+  buildingId?: string;
+  buildingName?: string;
+  isActive?: boolean;
+}
+
+export interface HolidayConfig {
+  id: string;
+  date: string; // YYYY-MM-DD
+  name: string;
+}
+
+export interface InstitutionalConfig {
+  institutionName: string;
+  operationalHours: {
+    start: string;
+    end: string;
+  };
+  minBookingMinutes: number;
+  maxBookingMinutes: number;
+  maxAdvanceDays: number;
+  pendingBlocksAvailability: boolean;
+  defaultRequiresApproval: boolean;
+  holidays: HolidayConfig[];
+  buildings: BuildingConfig[];
+  departments: DepartmentConfig[];
+  updatedAt?: string;
 }
 
 export interface User {
   id: string;
+  uid?: string;
   name: string;
+  fullName?: string;
   email: string;
-  role: 'admin' | 'faculty' | 'student' | 'staff' | 'user';
+  role: 'admin' | 'faculty' | 'student';
   department?: string;
   avatarUrl?: string;
-  favoriteRooms?: string[];
+  profilePhoto?: string;
+  createdAt?: string;
 }
 
-export interface DepartmentStat {
-  department: string;
-  totalBookings: number;
-  totalHours: number;
-  occupancyRate: number;
+export interface AuditLogEntry {
+  id: string;
+  actorId?: string;
+  actorEmail?: string;
+  action: string;
+  entityType: string;
+  entityId?: string;
+  details: string;
+  createdAt: string;
 }
-

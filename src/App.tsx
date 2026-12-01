@@ -1,37 +1,24 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './auth/useAuth';
-import { Room, Booking } from './types';
-import {
-  authAPI,
-  roomsAPI,
-  bookingsAPI,
-  setSessionToken,
-  getSessionToken,
-  defaultIITBHURooms
-} from './lib/api';
-import { collection, onSnapshot, getDocs, query, limit } from 'firebase/firestore';
-import { db } from './firebase/firebase';
+import { Room, Booking, MaintenanceBlock, InstitutionalConfig } from './types';
+import { apiClient } from './lib/apiClient';
 
-// Clean Redesigned Components
 import { SimpleNav, NavTab } from './components/clean/SimpleNav';
 import { HomeDashboard } from './components/clean/HomeDashboard';
 import { FindRoomPage } from './components/clean/FindRoomPage';
+import { SchedulePage } from './components/clean/SchedulePage';
+import { BookRoomPage } from './components/clean/BookRoomPage';
 import { MyBookingsPage } from './components/clean/MyBookingsPage';
 import { SimpleAIAssistant } from './components/clean/SimpleAIAssistant';
 import { SimpleAdminPanel } from './components/clean/SimpleAdminPanel';
 import { SimpleBookingModal } from './components/clean/SimpleBookingModal';
 import { RoomDetailsModal } from './components/clean/RoomDetailsModal';
-
-// Auth Login View
 import { LoginView } from './components/LoginView';
 
 export default function App() {
-  const { user: authUser, loading: authLoading, signIn, signUp, signInWithGoogle, logout: centralLogout, refreshUser } = useAuth();
+  const { user: authUser, loading: authLoading, signIn, signUp, signInWithGoogle, logout: centralLogout } = useAuth();
 
-  // Navigation tab
   const [activeTab, setActiveTab] = useState<NavTab>('home');
-
-  // Search filter state passed from Home to Find Room
   const [searchFilters, setSearchFilters] = useState<{
     date?: string;
     startTime?: string;
@@ -40,18 +27,16 @@ export default function App() {
     building?: string;
   }>({});
 
-  // Modal states
+  const [preselectedRoom, setPreselectedRoom] = useState<Room | null>(null);
+  const [preselectedSlot, setPreselectedSlot] = useState<{ date: string; startTime: string; endTime: string } | undefined>(undefined);
+
   const [bookingModalRoom, setBookingModalRoom] = useState<Room | null>(null);
   const [bookingModalSlot, setBookingModalSlot] = useState<{ date: string; startTime: string; endTime: string } | undefined>(undefined);
   const [detailsModalRoom, setDetailsModalRoom] = useState<Room | null>(null);
 
-  // User state
-  const [user, setUser] = useState<any>(null);
-  const [needsAuth, setNeedsAuth] = useState(true);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isRegisterMode, setIsRegisterMode] = useState(false);
 
-  // Theme state supporting system preferences & persistence
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     const saved = localStorage.getItem('theme');
     if (saved) return saved === 'dark';
@@ -68,138 +53,98 @@ export default function App() {
     }
   }, [isDarkMode]);
 
-  const toggleDarkMode = () => setIsDarkMode(prev => !prev);
+  const toggleDarkMode = () => setIsDarkMode((prev) => !prev);
 
-  // Form states for login/signup
   const [loginEmail, setLoginEmail] = useState(() => localStorage.getItem('rememberedEmail') || '');
   const [loginPassword, setLoginPassword] = useState('');
   const [registerEmail, setRegisterEmail] = useState('');
   const [registerPassword, setRegisterPassword] = useState('');
   const [registerName, setRegisterName] = useState('');
-  const [registerRole, setRegisterRole] = useState<'user' | 'admin'>('user');
+  const [registerRole, setRegisterRole] = useState<'student' | 'faculty'>('student');
 
-  // Data states
   const [rooms, setRooms] = useState<Room[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loadingRooms, setLoadingRooms] = useState(true);
+  const [myBookings, setMyBookings] = useState<Booking[]>([]);
+  const [maintenanceBlocks, setMaintenanceBlocks] = useState<MaintenanceBlock[]>([]);
+  const [config, setConfig] = useState<InstitutionalConfig | null>(null);
+  const [loadingData, setLoadingData] = useState(true);
+  const [apiLoadError, setApiLoadError] = useState<string | null>(null);
 
-  // Toast feedback
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+  const showToast = useCallback((message: string, type: 'success' | 'error' | 'info' = 'info') => {
     setToast({ message, type });
     setTimeout(() => {
       setToast(null);
-    }, 4000);
-  };
+    }, 4500);
+  }, []);
 
-  // Sync auth state
-  useEffect(() => {
-    if (!authLoading) {
-      if (authUser) {
-        setUser({
-          uid: authUser.uid,
-          name: authUser.fullName,
-          fullName: authUser.fullName,
-          email: authUser.email,
-          role: authUser.role === 'admin' ? 'admin' : 'student'
-        });
-        setNeedsAuth(false);
-      } else {
-        const storedToken = getSessionToken();
-        if (storedToken) {
-          try {
-            const parsed = JSON.parse(atob(storedToken));
-            setUser({
-              uid: parsed.uid || parsed.id || 'usr-local',
-              name: parsed.name || parsed.fullName || 'Campus Member',
-              fullName: parsed.fullName || parsed.name || 'Campus Member',
-              email: parsed.email || 'user@university.edu',
-              role: parsed.role || 'student'
-            });
-            setNeedsAuth(false);
-            return;
-          } catch {
-            // ignore
-          }
-        }
-        setUser(null);
-        setNeedsAuth(true);
-      }
-    }
-  }, [authUser, authLoading]);
-
-  // Load Rooms & Bookings
-  const refreshData = async () => {
+  const refreshData = useCallback(async () => {
+    setLoadingData(true);
+    setApiLoadError(null);
     try {
-      setLoadingRooms(true);
-      // Fetch rooms
-      let loadedRooms: Room[] = [];
-      try {
-        const res = await roomsAPI.list();
-        if (res && res.length > 0) {
-          loadedRooms = res;
-        }
-      } catch {
-        // Fallback to default verified rooms
-        loadedRooms = defaultIITBHURooms as any;
-      }
-
-      if (loadedRooms.length === 0) {
-        loadedRooms = defaultIITBHURooms as any;
-      }
+      const [loadedRooms, loadedConfig] = await Promise.all([
+        apiClient.listRooms(),
+        apiClient.getConfig().catch(() => null)
+      ]);
       setRooms(loadedRooms);
+      if (loadedConfig) setConfig(loadedConfig);
 
-      // Fetch bookings
-      try {
-        const bList = await bookingsAPI.list();
-        setBookings(bList || []);
-      } catch {
-        // In-memory / initial empty bookings
+      if (authUser) {
+        const [scheduleRes, myRes] = await Promise.all([
+          apiClient.getSchedule().catch(() => ({ bookings: [], maintenanceBlocks: [] })),
+          apiClient.getMyBookings().catch(() => ({ bookings: [] }))
+        ]);
+
+        setMaintenanceBlocks(scheduleRes.maintenanceBlocks || []);
+        setMyBookings(myRes.bookings || []);
+
+        if (authUser.role === 'admin') {
+          const adminAll = await apiClient.adminListBookings({ limit: 100 }).catch(() => null);
+          if (adminAll) {
+            setBookings(adminAll.bookings);
+          } else {
+            setBookings(scheduleRes.bookings || []);
+          }
+        } else {
+          // Merge schedule bookings with user's own historical (rejected/cancelled) bookings
+          const byId = new Map<string, Booking>();
+          for (const b of scheduleRes.bookings || []) byId.set(b.id, b);
+          for (const b of myRes.bookings || []) byId.set(b.id, b);
+          setBookings(Array.from(byId.values()));
+        }
+      } else {
+        setBookings([]);
+        setMyBookings([]);
+        setMaintenanceBlocks([]);
       }
+    } catch (err: any) {
+      setApiLoadError(err?.message || 'Unable to connect to Campus Room Scheduler backend.');
     } finally {
-      setLoadingRooms(false);
+      setLoadingData(false);
     }
-  };
+  }, [authUser]);
 
   useEffect(() => {
     refreshData();
+  }, [refreshData]);
 
-    // Listen to realtime updates if Firestore is active
-    if (db) {
-      try {
-        const unsub = onSnapshot(collection(db, 'bookings'), (snap) => {
-          const list: Booking[] = snap.docs.map(d => ({ id: d.id, ...d.data() } as any));
-          setBookings(list);
-        });
-        return () => unsub();
-      } catch (err) {
-        console.warn('Realtime firestore listener inactive, using polling API.');
-      }
+  // Prevent unauthorized URL/tab access to admin view
+  useEffect(() => {
+    if (activeTab === 'admin' && authUser?.role !== 'admin') {
+      setActiveTab('home');
     }
-  }, []);
+  }, [activeTab, authUser?.role]);
 
-  // Quick Role Toggle for Testing & Exploration
-  const toggleRole = () => {
-    setUser((prev: any) => {
-      if (!prev) return null;
-      const nextRole = prev.role === 'admin' ? 'student' : 'admin';
-      const updated = { ...prev, role: nextRole };
-      setSessionToken(btoa(JSON.stringify(updated)), true);
-      showToast(`Switched view to ${nextRole === 'admin' ? 'Platform Admin' : 'Student / Faculty'}`, 'info');
-      return updated;
-    });
-  };
-
-  // Auth Handlers
   const handleCredentialsLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
     try {
       await signIn(loginEmail, loginPassword);
-      showToast('Logged in successfully', 'success');
+      showToast('Signed in successfully.', 'success');
     } catch (err: any) {
-      showToast(err.message || 'Login failed', 'error');
+      showToast(err.message || 'Sign in failed.', 'error');
+      throw err;
     } finally {
       setIsLoggingIn(false);
     }
@@ -209,10 +154,11 @@ export default function App() {
     e.preventDefault();
     setIsLoggingIn(true);
     try {
-      await signUp(registerEmail, registerPassword, registerName, registerRole === 'admin' ? 'admin' : 'student');
-      showToast('Account created successfully', 'success');
+      await signUp(registerEmail, registerPassword, registerName, registerRole);
+      showToast('Account created successfully.', 'success');
     } catch (err: any) {
-      showToast(err.message || 'Registration failed', 'error');
+      showToast(err.message || 'Registration failed.', 'error');
+      throw err;
     } finally {
       setIsLoggingIn(false);
     }
@@ -220,29 +166,26 @@ export default function App() {
 
   const handleLogout = async () => {
     await centralLogout();
-    setSessionToken(null);
-    setUser(null);
-    setNeedsAuth(true);
-    showToast('Signed out', 'info');
+    setActiveTab('home');
+    showToast('Signed out.', 'info');
   };
 
-  const fillPredefinedCredentials = (role: 'admin' | 'user') => {
-    if (role === 'admin') {
-      setLoginEmail('admin@university.edu');
-      setLoginPassword('Admin@123456');
-    } else {
-      setLoginEmail('student@university.edu');
-      setLoginPassword('Student@123456');
-    }
-  };
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#F3F7F4] dark:bg-[#0C1E19] flex items-center justify-center">
+        <div className="text-center space-y-2">
+          <div className="w-8 h-8 border-2 border-[#218C65]/30 border-t-[#218C65] rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-medium text-[#64748B]">Verifying session...</p>
+        </div>
+      </div>
+    );
+  }
 
-  // If user is not authenticated, render LoginView
-  if (needsAuth) {
+  if (!authUser) {
     return (
       <LoginView
         isDarkMode={isDarkMode}
         toggleDarkMode={toggleDarkMode}
-        currentTime={new Date().toLocaleTimeString()}
         isRegisterMode={isRegisterMode}
         setIsRegisterMode={setIsRegisterMode}
         loginEmail={loginEmail}
@@ -258,37 +201,48 @@ export default function App() {
         registerRole={registerRole}
         setRegisterRole={setRegisterRole}
         isLoggingIn={isLoggingIn}
-        fillPredefinedCredentials={fillPredefinedCredentials}
         handleCredentialsLogin={handleCredentialsLogin}
         handleCredentialsRegister={handleCredentialsRegister}
         handleGoogleSignIn={signInWithGoogle}
+        roomCount={rooms.length}
       />
     );
   }
 
+  const pendingCount = bookings.filter((b) => b.status === 'Pending').length;
+
   return (
-    <div className="min-h-screen bg-[#F3F7F4] dark:bg-slate-950 text-[#1F2937] dark:text-slate-100 flex flex-col md:flex-row antialiased transition-colors">
-      {/* Small Sidebar Navigation on Desktop & Mobile Header/Bar */}
+    <div className="min-h-screen bg-[#F3F7F4] dark:bg-[#0C1E19] text-[#1F2937] dark:text-[#F3F7F4] flex flex-col md:flex-row antialiased transition-colors">
       <SimpleNav
         activeTab={activeTab}
         onSelectTab={(tab) => {
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        user={user}
+        user={authUser}
         onLogout={handleLogout}
-        toggleRole={toggleRole}
         isDarkMode={isDarkMode}
         toggleDarkMode={toggleDarkMode}
+        pendingCount={pendingCount}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 p-4 md:p-8 md:pl-10 overflow-y-auto max-w-6xl mx-auto w-full mb-16 md:mb-0">
+      <main className="flex-1 p-4 md:p-8 overflow-y-auto max-w-6xl mx-auto w-full mb-16 md:mb-0">
+        {apiLoadError && (
+          <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center justify-between gap-2">
+            <span>{apiLoadError}</span>
+            <button onClick={refreshData} className="px-3 py-1 bg-red-600 text-white rounded-lg font-semibold cursor-pointer">
+              Retry
+            </button>
+          </div>
+        )}
+
         {activeTab === 'home' && (
           <HomeDashboard
-            user={user}
+            user={authUser}
             rooms={rooms}
             bookings={bookings}
+            maintenanceBlocks={maintenanceBlocks}
+            loading={loadingData}
             onFindRooms={(filters) => {
               setSearchFilters(filters);
               setActiveTab('rooms');
@@ -299,12 +253,16 @@ export default function App() {
             }}
             onViewRoomDetails={(room) => setDetailsModalRoom(room)}
             onGoToMyBookings={() => setActiveTab('bookings')}
+            onGoToSchedule={() => setActiveTab('schedule')}
           />
         )}
 
         {activeTab === 'rooms' && (
           <FindRoomPage
             rooms={rooms}
+            bookings={bookings}
+            maintenanceBlocks={maintenanceBlocks}
+            pendingBlocksAvailability={config?.pendingBlocksAvailability ?? false}
             initialFilters={searchFilters}
             onBookRoom={(room, slot) => {
               setBookingModalRoom(room);
@@ -314,53 +272,93 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'schedule' && (
+          <SchedulePage
+            rooms={rooms}
+            bookings={bookings}
+            maintenanceBlocks={maintenanceBlocks}
+            onQuickBookSlot={(room, slot) => {
+              setBookingModalRoom(room);
+              setBookingModalSlot(slot);
+            }}
+          />
+        )}
+
+        {activeTab === 'book' && (
+          <BookRoomPage
+            rooms={rooms}
+            bookings={bookings}
+            maintenanceBlocks={maintenanceBlocks}
+            pendingBlocksAvailability={config?.pendingBlocksAvailability ?? false}
+            preselectedRoom={preselectedRoom}
+            preselectedSlot={preselectedSlot}
+            onBookingSuccess={() => {
+              refreshData();
+            }}
+            onGoToMyBookings={() => setActiveTab('bookings')}
+          />
+        )}
+
         {activeTab === 'bookings' && (
           <MyBookingsPage
-            user={user}
-            bookings={bookings}
+            user={authUser}
+            bookings={myBookings.length > 0 ? myBookings : bookings}
             rooms={rooms}
             onRefresh={refreshData}
             onFindRooms={() => setActiveTab('rooms')}
+            onNotify={showToast}
           />
         )}
 
         {activeTab === 'ai' && (
           <SimpleAIAssistant
             rooms={rooms}
-            onBookRoom={(room) => setBookingModalRoom(room)}
+            onBookRoom={(room, slot) => {
+              setPreselectedRoom(room);
+              setPreselectedSlot(slot);
+              setActiveTab('book');
+            }}
           />
         )}
 
-        {activeTab === 'admin' && user?.role === 'admin' && (
+        {activeTab === 'admin' && authUser.role === 'admin' && (
           <SimpleAdminPanel
             rooms={rooms}
             bookings={bookings}
+            maintenanceBlocks={maintenanceBlocks}
+            config={config}
             onRefresh={refreshData}
+            onNotify={showToast}
           />
         )}
       </main>
 
-      {/* Booking Modal */}
       <SimpleBookingModal
         room={bookingModalRoom}
         initialSlot={bookingModalSlot}
-        user={user}
+        user={authUser}
         isOpen={Boolean(bookingModalRoom)}
         onClose={() => setBookingModalRoom(null)}
-        onBookingSuccess={() => {
+        onBookingSuccess={(bk) => {
           refreshData();
-          showToast('Room booked successfully!', 'success');
+          showToast(
+            bk.status === 'Pending'
+              ? 'Booking request submitted for administrator approval.'
+              : 'Room booked successfully!',
+            'success'
+          );
         }}
         onSelectAlternativeRoom={(altRoom) => {
           setBookingModalRoom(altRoom);
-          showToast(`Selected sister room: ${altRoom.name}`, 'info');
+          showToast(`Selected alternative room: ${altRoom.name}`, 'info');
         }}
         allRooms={rooms}
       />
 
-      {/* Room Details Modal */}
       <RoomDetailsModal
         room={detailsModalRoom}
+        bookings={bookings}
+        maintenanceBlocks={maintenanceBlocks}
         isOpen={Boolean(detailsModalRoom)}
         onClose={() => setDetailsModalRoom(null)}
         onBookRoom={(room) => {
@@ -369,17 +367,18 @@ export default function App() {
         }}
       />
 
-      {/* Subtle Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150">
-          <div className={`px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2 ${
-            toast.type === 'success'
-              ? 'bg-emerald-600 text-white border-emerald-500'
-              : toast.type === 'error'
-              ? 'bg-red-600 text-white border-red-500'
-              : 'bg-slate-900 text-white border-slate-800'
-          }`}>
-            <span>{toast.message}</span>
+        <div className="fixed bottom-5 right-5 z-50">
+          <div
+            className={`px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium ${
+              toast.type === 'success'
+                ? 'bg-emerald-700 text-white border-emerald-600'
+                : toast.type === 'error'
+                ? 'bg-red-600 text-white border-red-500'
+                : 'bg-slate-900 text-white border-slate-800'
+            }`}
+          >
+            {toast.message}
           </div>
         </div>
       )}

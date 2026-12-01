@@ -7,30 +7,20 @@ interface ForgotPasswordProps {
   isDarkMode: boolean;
 }
 
-export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordProps) {
-  const { resetPassword, signInWithSandboxBypass } = useAuth();
+export function ForgotPassword({ onSwitchToLogin }: ForgotPasswordProps) {
+  const { resetPassword } = useAuth();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [loadingBypass, setLoadingBypass] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-
-  const validateEmail = (val: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
 
-    if (!email) {
-      setError('Please provide your registered email address.');
-      return;
-    }
-
-    if (!validateEmail(email)) {
-      setError('Please provide a valid email formatting (e.g. name@iitbhu.ac.in).');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid registered email address.');
       return;
     }
 
@@ -39,74 +29,35 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
       await resetPassword(email);
       setSuccess(true);
     } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'We could not complete your request. Please check if this email is registered.');
+      setError(err.message || 'Unable to dispatch password reset instructions.');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleBypassLogin = async () => {
-    setError(null);
-    setLoadingBypass(true);
-    try {
-      await signInWithSandboxBypass(email);
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Sandbox bypass failed. Please try normal registration or sign in.');
-    } finally {
-      setLoadingBypass(false);
     }
   };
 
   return (
     <div className="w-full max-w-md mx-auto p-2 font-sans">
       <div className="mb-6 text-center">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Reset Password
-        </h2>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-          Enter your email to receive a secure credentials recovery link.
+        <h2 className="text-xl font-bold tracking-tight text-[#163C32] dark:text-white">Reset Password</h2>
+        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          Enter your email to receive a Firebase password reset link.
         </p>
       </div>
 
       {success ? (
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-emerald-100 dark:border-emerald-950/30 bg-emerald-50/50 dark:bg-emerald-950/10 text-emerald-800 dark:text-emerald-400 flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-500 mt-0.5" />
-            <div>
-              <h4 className="font-semibold text-sm">Recovery Link Sent!</h4>
-              <p className="text-xs text-emerald-700/90 dark:text-emerald-400/80 mt-1">
-                Check your inbox for <strong>{email}</strong> for instructions to secure your account.
-              </p>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl border border-[#E2EAE4] dark:border-emerald-950/30 bg-[#EAF7EF]/60 dark:bg-emerald-950/20 text-[#163C32] dark:text-[#48B987] space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-[#163C32] dark:text-[#48B987]">📬 Not receiving recovery mail?</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Since this app runs in a sandbox, outbound SMTP limits might delay or prevent email delivery. You can use the instant bypass below to securely log in as <strong>{email}</strong> immediately.
+        <div className="p-4 rounded-xl border border-[#DCEFE5] bg-[#EAF7EF] text-[#163C32] mb-6 flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 shrink-0 text-[#218C65] mt-0.5" />
+          <div>
+            <h4 className="font-semibold text-sm">Recovery Link Sent</h4>
+            <p className="text-xs mt-1">
+              Check your inbox (and spam folder) for <strong>{email}</strong> for instructions to reset your password.
             </p>
-            <button
-              onClick={handleBypassLogin}
-              disabled={loadingBypass}
-              className="w-full py-2.5 px-3 bg-[#218C65] hover:bg-[#163C32] text-white rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-            >
-              {loadingBypass ? (
-                <>
-                  <Loader className="w-3.5 h-3.5 animate-spin" />
-                  <span>Activating Sandbox Session...</span>
-                </>
-              ) : (
-                <span>Instant Sandbox Bypass Login</span>
-              )}
-            </button>
           </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 rounded-lg border border-red-100 dark:border-red-950/30 bg-red-50/50 dark:bg-red-950/10 text-red-700 dark:text-red-400 text-xs flex items-center gap-2">
+            <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
               <span>{error}</span>
             </div>
@@ -124,9 +75,9 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. student@iitbhu.ac.in"
+                placeholder="name@iitbhu.ac.in"
                 disabled={loading}
-                className="block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-[#E2EAE4] dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#218C65] focus:border-[#218C65] transition-all duration-150"
+                className="block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-[#0C1E19] border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-[#1F2937] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#218C65]"
               />
             </div>
           </div>
@@ -134,27 +85,21 @@ export function ForgotPassword({ onSwitchToLogin, isDarkMode }: ForgotPasswordPr
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-2.5 px-4 bg-[#218C65] hover:bg-[#163C32] active:bg-[#163C32] disabled:bg-[#218C65]/60 text-white rounded-lg text-sm font-semibold shadow-xs hover:shadow transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full mt-2 py-2.5 px-4 bg-[#218C65] hover:bg-[#163C32] disabled:opacity-60 text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
-            {loading ? (
-              <>
-                <Loader className="w-4 h-4 animate-spin" />
-                <span>Sending Secure Link...</span>
-              </>
-            ) : (
-              <span>Request Reset Instructions</span>
-            )}
+            {loading ? <Loader className="w-4 h-4 animate-spin" /> : null}
+            <span>{loading ? 'Sending...' : 'Send Reset Link'}</span>
           </button>
         </form>
       )}
 
-      <div className="mt-6 pt-5 border-t border-[#E2EAE4] dark:border-slate-800/80 text-center">
+      <div className="mt-6 pt-4 border-t border-[#E2EAE4] dark:border-[#1D453B] text-center">
         <button
           onClick={onSwitchToLogin}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#218C65] dark:text-[#48B987] hover:underline transition-colors duration-150 cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#218C65] hover:underline cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Sign In portal</span>
+          <span>Back to Sign In</span>
         </button>
       </div>
     </div>

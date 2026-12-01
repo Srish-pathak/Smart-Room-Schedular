@@ -1,32 +1,32 @@
 import { Request, Response, NextFunction } from 'express';
 import { dbManager } from '../db';
-import { CreateBookingSchema } from '../types';
+import { CreateBookingSchema, RejectBookingSchema } from '../types';
+import { validateBookingInterval } from '../../lib/conflictSolver';
 
 function generateIcsContent(booking: any, room: any): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  const formatUtcDate = (d: Date) => {
-    return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
-  };
+  const formatUtcDate = (d: Date) =>
+    `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
 
   const startIso = formatUtcDate(new Date(booking.startTime));
   const endIso = formatUtcDate(new Date(booking.endTime));
-  const createdIso = formatUtcDate(new Date(booking.createdAt));
+  const createdIso = formatUtcDate(new Date(booking.createdAt || new Date()));
 
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Smart Room Scheduler//Campus System//EN',
+    'PRODID:-//Campus Room Scheduler//IIT BHU Varanasi//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${booking.id}@smartroomscheduler.edu`,
+    `UID:${booking.id}@campus-room-scheduler`,
     `DTSTAMP:${createdIso}`,
     `DTSTART:${startIso}`,
     `DTEND:${endIso}`,
     `SUMMARY:${booking.title}`,
-    `DESCRIPTION:${booking.purpose || 'Campus Room Reservation'} (Booked by ${booking.creatorName})`,
+    `DESCRIPTION:${booking.purpose || 'Campus Room Reservation'} (Type: ${booking.bookingType || 'Academic'}, Attendees: ${booking.attendeeCount || 1}, Booked by ${booking.creatorName})`,
     `LOCATION:${room ? `${room.name}, ${room.building}` : 'Campus Room'}`,
-    'STATUS:CONFIRMED',
+    `STATUS:${booking.status === 'Approved' ? 'CONFIRMED' : 'TENTATIVE'}`,
     'END:VEVENT',
     'END:VCALENDAR'
   ].join('\r\n');
@@ -34,49 +34,59 @@ function generateIcsContent(booking: any, room: any): string {
 
 function buildGoogleCalendarUrl(booking: any, room: any): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  const formatIso = (d: Date) => {
-    return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
-  };
+  const formatIso = (d: Date) =>
+    `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
 
   const dates = `${formatIso(new Date(booking.startTime))}/${formatIso(new Date(booking.endTime))}`;
   const text = encodeURIComponent(booking.title);
-  const details = encodeURIComponent(`${booking.purpose || 'Smart Room Reservation'} - Reserved for ${booking.creatorName}`);
+  const details = encodeURIComponent(`${booking.purpose || 'Campus Room Reservation'} - Reserved by ${booking.creatorName}`);
   const location = encodeURIComponent(room ? `${room.name}, ${room.building}` : 'Campus');
 
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dates}&details=${details}&location=${location}`;
+}
+
+async function enrichBookings(bookings: any[], token?: string) {
+  const rooms = await dbManager.getRooms(undefined, token);
+  const roomMap = new Map(rooms.map((r) => [r.id, r]));
+
+  return bookings.map((b) => {
+    const room = roomMap.get(b.roomId);
+    return {
+      ...b,
+      summary: b.title,
+      roomName: room?.name || 'Campus Room',
+      roomBuilding: room?.building || 'Campus',
+      roomNumber: room?.roomNumber || 'Room',
+      googleCalendarUrl: buildGoogleCalendarUrl(b, room),
+      icsDownloadUrl: `/api/v1/bookings/export/${b.id}.ics`
+    };
+  });
 }
 
 export const bookingsController = {
   async createBooking(req: Request, res: Response, next: NextFunction) {
     try {
       const validated = CreateBookingSchema.parse(req.body);
-      const user = req.user || {
-        id: 'usr-guest-1',
-        email: 'guest@university.edu',
-        fullName: 'Campus Member',
-        role: 'student'
-      };
+      const user = req.user!;
+      const token = req.authToken;
+      const isAdmin = user.role === 'admin';
 
-      const start = new Date(validated.startTime).getTime();
-      const end = new Date(validated.endTime).getTime();
-      const durationMin = (end - start) / (60 * 1000);
-
-      if (durationMin < 10) {
+      const config = await dbManager.getConfig(token);
+      const intervalCheck = validateBookingInterval(
+        validated.startTime,
+        validated.endTime,
+        isAdmin,
+        config.minBookingMinutes,
+        config.maxBookingMinutes
+      );
+      if (!intervalCheck.valid) {
         return res.status(400).json({
-          error: 'INVALID_DURATION',
-          message: 'Booking duration must be at least 10 minutes.'
+          error: 'INVALID_TIME_INTERVAL',
+          message: intervalCheck.error
         });
       }
 
-      if (durationMin > 1440) {
-        return res.status(400).json({
-          error: 'INVALID_DURATION',
-          message: 'Single booking duration cannot exceed 24 hours.'
-        });
-      }
-
-      // Check room existence first
-      const room = await dbManager.getRoomById(validated.roomId);
+      const room = await dbManager.getRoomById(validated.roomId, token);
       if (!room) {
         return res.status(404).json({
           error: 'ROOM_NOT_FOUND',
@@ -84,35 +94,56 @@ export const bookingsController = {
         });
       }
 
-      if (!room.isActive || room.maintenanceStatus !== 'operational') {
+      if (!room.isActive || room.operationalStatus !== 'available') {
         return res.status(400).json({
           error: 'ROOM_UNAVAILABLE',
-          message: `Room '${room.name}' is currently offline for maintenance.`
+          message: `Room '${room.name}' is currently ${room.operationalStatus} and cannot be booked.`
         });
       }
 
-      // Concurrency Atomic Reservation
-      const result = await dbManager.createBookingAtomic({
-        roomId: validated.roomId,
-        userId: user.id,
-        title: validated.title,
-        purpose: validated.purpose,
-        startTime: validated.startTime,
-        endTime: validated.endTime,
-        creatorName: user.fullName,
-        creatorEmail: user.email,
-        attendeeCount: validated.attendeeCount
-      });
+      if (validated.attendeeCount > room.capacity) {
+        return res.status(400).json({
+          error: 'CAPACITY_EXCEEDED',
+          message: `Attendee count (${validated.attendeeCount}) exceeds capacity of '${room.name}' (${room.capacity} seats).`
+        });
+      }
+
+      const result = await dbManager.createBookingAtomic(
+        {
+          roomId: validated.roomId,
+          userId: user.id,
+          title: validated.title,
+          purpose: validated.purpose,
+          bookingType: validated.bookingType,
+          startTime: validated.startTime,
+          endTime: validated.endTime,
+          creatorName: user.fullName,
+          creatorEmail: user.email,
+          attendeeCount: validated.attendeeCount,
+          isAdmin
+        },
+        token
+      );
 
       if ('conflict' in result) {
         return res.status(409).json(result.conflict);
       }
 
-      const booking = result.booking;
+      const booking = {
+        ...result.booking,
+        summary: result.booking.title,
+        roomName: room.name,
+        roomBuilding: room.building,
+        roomNumber: room.roomNumber
+      };
+
       const gcalUrl = buildGoogleCalendarUrl(booking, room);
 
       return res.status(201).json({
-        message: 'Room reservation confirmed successfully.',
+        message:
+          booking.status === 'Approved'
+            ? 'Room reservation confirmed successfully.'
+            : 'Booking request submitted and pending administrator approval.',
         booking,
         calendarLinks: {
           googleCalendarUrl: gcalUrl,
@@ -126,27 +157,160 @@ export const bookingsController = {
 
   async getMyBookings(req: Request, res: Response, next: NextFunction) {
     try {
-      const userId = req.user?.id || 'usr-student-1';
-      const bookings = await dbManager.getBookingsByUser(userId);
+      const user = req.user!;
+      const token = req.authToken;
+      const { status, page = '1', limit = '50' } = req.query;
 
-      // Enhance with room information
-      const enhanced = await Promise.all(
-        bookings.map(async b => {
-          const room = await dbManager.getRoomById(b.roomId);
-          return {
-            ...b,
-            roomName: room?.name || 'Campus Room',
-            roomBuilding: room?.building || 'Main Campus',
-            roomNumber: room?.roomNumber || 'Room',
-            googleCalendarUrl: buildGoogleCalendarUrl(b, room),
-            icsDownloadUrl: `/api/v1/bookings/export/${b.id}.ics`
-          };
-        })
+      let bookings = await dbManager.getBookingsByUser(user.id, user.email, token);
+      if (status && status !== 'all') {
+        const st = String(status).toLowerCase();
+        bookings = bookings.filter((b) => b.status.toLowerCase() === st);
+      }
+
+      const pageNum = Math.max(1, Number(page) || 1);
+      const limitNum = Math.min(100, Math.max(1, Number(limit) || 50));
+      const total = bookings.length;
+      const paged = bookings.slice((pageNum - 1) * limitNum, pageNum * limitNum);
+
+      const enhanced = await enrichBookings(paged, token);
+      return res.json({
+        total,
+        page: pageNum,
+        limit: limitNum,
+        bookings: enhanced
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async getSchedule(req: Request, res: Response, next: NextFunction) {
+    try {
+      const token = req.authToken;
+      const { date, startDate, endDate, roomId } = req.query;
+
+      const [allBookings, maintenanceBlocks] = await Promise.all([
+        dbManager.getAllBookings(token),
+        dbManager.listMaintenanceBlocks(roomId ? String(roomId) : undefined, token)
+      ]);
+
+      let bookings = allBookings.filter(
+        (b) => b.status === 'Approved' || b.status === 'Pending' || b.status === 'Completed'
       );
 
-      res.json({
+      if (roomId && roomId !== 'all') {
+        bookings = bookings.filter((b) => b.roomId === String(roomId));
+      }
+      if (date) {
+        bookings = bookings.filter((b) => b.date === String(date));
+      } else if (startDate && endDate) {
+        bookings = bookings.filter(
+          (b) => b.date >= String(startDate) && b.date <= String(endDate)
+        );
+      }
+
+      const enhanced = await enrichBookings(bookings, token);
+      return res.json({
         total: enhanced.length,
-        bookings: enhanced
+        bookings: enhanced,
+        maintenanceBlocks
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async listAllBookingsAdmin(req: Request, res: Response, next: NextFunction) {
+    try {
+      const token = req.authToken;
+      const { status, roomId, date, search, page = '1', limit = '50' } = req.query;
+
+      let bookings = await dbManager.getAllBookings(token);
+
+      if (status && status !== 'all') {
+        bookings = bookings.filter((b) => b.status.toLowerCase() === String(status).toLowerCase());
+      }
+      if (roomId && roomId !== 'all') {
+        bookings = bookings.filter((b) => b.roomId === String(roomId));
+      }
+      if (date) {
+        bookings = bookings.filter((b) => b.date === String(date));
+      }
+
+      let enhanced = await enrichBookings(bookings, token);
+
+      if (search && String(search).trim() !== '') {
+        const q = String(search).trim().toLowerCase();
+        enhanced = enhanced.filter(
+          (b) =>
+            b.title.toLowerCase().includes(q) ||
+            b.roomName.toLowerCase().includes(q) ||
+            b.creatorName.toLowerCase().includes(q) ||
+            b.creatorEmail.toLowerCase().includes(q)
+        );
+      }
+
+      // Most urgent (Pending first, then newest)
+      enhanced.sort((a, b) => {
+        if (a.status === 'Pending' && b.status !== 'Pending') return -1;
+        if (b.status === 'Pending' && a.status !== 'Pending') return 1;
+        return (b.startTime || '').localeCompare(a.startTime || '');
+      });
+
+      const pageNum = Math.max(1, Number(page) || 1);
+      const limitNum = Math.min(100, Math.max(1, Number(limit) || 50));
+      const total = enhanced.length;
+      const paged = enhanced.slice((pageNum - 1) * limitNum, pageNum * limitNum);
+
+      return res.json({
+        total,
+        page: pageNum,
+        limit: limitNum,
+        bookings: paged
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async approveBooking(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+      const actor = { id: req.user!.id, email: req.user!.email };
+      const result = await dbManager.approveBookingAtomic(id, actor, req.authToken);
+
+      if ('conflict' in result) {
+        return res.status(409).json(result.conflict);
+      }
+
+      const [enhanced] = await enrichBookings([result.booking], req.authToken);
+      return res.json({
+        message: 'Booking approved and slot confirmed.',
+        booking: enhanced
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async rejectBooking(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+      const validated = RejectBookingSchema.parse(req.body);
+      const actor = { id: req.user!.id, email: req.user!.email };
+
+      const rejected = await dbManager.rejectBooking(id, validated.reason, actor, req.authToken);
+      if (!rejected) {
+        return res.status(404).json({
+          error: 'BOOKING_NOT_FOUND',
+          message: `Booking '${id}' was not found.`
+        });
+      }
+
+      const [enhanced] = await enrichBookings([rejected], req.authToken);
+      return res.json({
+        message: 'Booking request rejected.',
+        booking: enhanced
       });
     } catch (err) {
       next(err);
@@ -156,10 +320,10 @@ export const bookingsController = {
   async cancelBooking(req: Request, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const userId = req.user?.id || 'usr-student-1';
-      const isAdmin = req.user?.role === 'admin';
+      const user = req.user!;
+      const isAdmin = user.role === 'admin';
 
-      const cancelled = await dbManager.cancelBooking(id, userId, isAdmin);
+      const cancelled = await dbManager.cancelBooking(id, user.id, isAdmin, user.email, req.authToken);
 
       if (!cancelled) {
         return res.status(404).json({
@@ -168,8 +332,8 @@ export const bookingsController = {
         });
       }
 
-      res.json({
-        message: 'Reservation has been successfully cancelled.',
+      return res.json({
+        message: 'Reservation has been cancelled and the room slot is now free.',
         booking: cancelled
       });
     } catch (err) {
@@ -180,13 +344,13 @@ export const bookingsController = {
   async exportIcs(req: Request, res: Response, next: NextFunction) {
     try {
       const id = req.params.id.replace('.ics', '');
-      const booking = await dbManager.getBookingById(id);
+      const booking = await dbManager.getBookingById(id, req.authToken);
 
       if (!booking) {
         return res.status(404).send('Booking not found');
       }
 
-      const room = await dbManager.getRoomById(booking.roomId);
+      const room = await dbManager.getRoomById(booking.roomId, req.authToken);
       const ics = generateIcsContent(booking, room);
 
       res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
