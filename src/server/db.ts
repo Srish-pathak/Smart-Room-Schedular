@@ -799,22 +799,27 @@ class DatabaseManager {
     }
 
     if (this.storageMode === 'firestore') {
-      const docs = await firestoreRest.listCollection('rooms', token);
-      if (docs.length === 0 && process.env.SEED_SAMPLE_DATA !== 'false') {
-        // Seed initial sample rooms if database is completely empty and token allows
-        if (token) {
-          for (const room of SEED_ROOMS) {
-            try {
-              await firestoreRest.setDocument('rooms', room.id, room, token);
-            } catch {
-              // ignore if non-admin first reader
-              break;
+      try {
+        const docs = await firestoreRest.listCollection('rooms', token);
+        if (docs.length === 0 && process.env.SEED_SAMPLE_DATA !== 'false') {
+          if (token) {
+            for (const room of SEED_ROOMS) {
+              try {
+                await firestoreRest.setDocument('rooms', room.id, room, token);
+              } catch {
+                break;
+              }
             }
           }
+          return SEED_ROOMS.map((r) => ({ ...r }));
         }
-        return SEED_ROOMS.map((r) => ({ ...r }));
+        return docs.map((d) => normalizeRoomDoc(d.id, d.data));
+      } catch (err: any) {
+        if (String(err?.message || '').includes('403') || String(err?.message || '').includes('PERMISSION_DENIED')) {
+          return SEED_ROOMS.map((r) => ({ ...r }));
+        }
+        throw err;
       }
-      return docs.map((d) => normalizeRoomDoc(d.id, d.data));
     }
 
     return [...this.rooms];
@@ -894,8 +899,12 @@ class DatabaseManager {
     }
 
     if (this.storageMode === 'firestore') {
-      const docSnap = await firestoreRest.getDocument('rooms', id, token);
-      if (docSnap) return normalizeRoomDoc(docSnap.id, docSnap.data);
+      try {
+        const docSnap = await firestoreRest.getDocument('rooms', id, token);
+        if (docSnap) return normalizeRoomDoc(docSnap.id, docSnap.data);
+      } catch (err: any) {
+        if (!String(err?.message || '').includes('403')) throw err;
+      }
       const fallback = SEED_ROOMS.find((r) => r.id === id);
       return fallback ? { ...fallback } : null;
     }
@@ -1146,17 +1155,25 @@ class DatabaseManager {
         createdAt: m.created_at
       }));
     } else if (this.storageMode === 'firestore') {
-      const docs = await firestoreRest.listCollection('room_maintenance', token);
-      list = docs.map((d) => ({
-        id: d.id,
-        roomId: d.data.roomId,
-        startTime: d.data.startTime,
-        endTime: d.data.endTime,
-        reason: d.data.reason,
-        createdBy: d.data.createdBy || 'admin',
-        createdAt: d.data.createdAt || new Date().toISOString()
-      }));
-      if (roomId) list = list.filter((m) => m.roomId === roomId);
+      try {
+        const docs = await firestoreRest.listCollection('room_maintenance', token);
+        list = docs.map((d) => ({
+          id: d.id,
+          roomId: d.data.roomId,
+          startTime: d.data.startTime,
+          endTime: d.data.endTime,
+          reason: d.data.reason,
+          createdBy: d.data.createdBy || 'admin',
+          createdAt: d.data.createdAt || new Date().toISOString()
+        }));
+        if (roomId) list = list.filter((m) => m.roomId === roomId);
+      } catch (err: any) {
+        if (String(err?.message || '').includes('403') || String(err?.message || '').includes('PERMISSION_DENIED')) {
+          list = [];
+        } else {
+          throw err;
+        }
+      }
     } else {
       list = roomId
         ? this.maintenanceBlocks.filter((m) => m.roomId === roomId)
@@ -1251,8 +1268,16 @@ class DatabaseManager {
       if (error) throw new Error(`Failed to fetch bookings from Supabase: ${error.message}`);
       list = (data || []).map((b: any) => normalizeBookingDoc(b.id, b));
     } else if (this.storageMode === 'firestore') {
-      const docs = await firestoreRest.listCollection('bookings', token);
-      list = docs.map((d) => normalizeBookingDoc(d.id, d.data));
+      try {
+        const docs = await firestoreRest.listCollection('bookings', token);
+        list = docs.map((d) => normalizeBookingDoc(d.id, d.data));
+      } catch (err: any) {
+        if (String(err?.message || '').includes('403') || String(err?.message || '').includes('PERMISSION_DENIED')) {
+          list = [];
+        } else {
+          throw err;
+        }
+      }
     } else {
       list = this.bookings.map((b) => normalizeBookingDoc(b.id, b));
     }

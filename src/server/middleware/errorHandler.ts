@@ -54,6 +54,13 @@ export function errorHandler(err: any, req: Request, res: Response, next: NextFu
     });
   }
 
+  if (msg.includes('PERMISSION_DENIED') || msg.includes('(403)')) {
+    return res.status(403).json({
+      error: 'DATABASE_PERMISSION_DENIED',
+      message: 'Database write denied by Firestore security rules. Ensure you have required permissions or deploy firestore.rules / configure SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY.'
+    });
+  }
+
   if (err?.status === 409) {
     return res.status(409).json({
       error: 'BOOKING_CONFLICT',
