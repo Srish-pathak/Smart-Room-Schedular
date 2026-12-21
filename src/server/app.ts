@@ -37,6 +37,7 @@ export function createApiApp() {
       status: 'ok',
       version: '2.0.0',
       storageMode: dbManager.getStorageMode(),
+      firestoreAuth: dbManager.getFirestoreAuthMode(),
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV || 'development'

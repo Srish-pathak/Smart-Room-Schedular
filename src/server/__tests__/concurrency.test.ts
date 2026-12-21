@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { dbManager, SEED_ROOMS } from '../db';
 
+// Dates relative to today so the suite never drifts into the past.
+const d = (offsetDays: number) => new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
+
 describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
   beforeEach(() => {
     dbManager.resetMemoryStore();
@@ -8,8 +11,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
 
   it('guarantees serializability under concurrent load: exactly 1 succeeds and 4 receive BOOKING_CONFLICT', async () => {
     const targetRoom = SEED_ROOMS[0]; // requiresApproval: false
-    const startTime = '2026-12-20T14:00:00.000Z';
-    const endTime = '2026-12-20T15:30:00.000Z';
+    const startTime = `${d(1)}T14:00:00.000Z`;
+    const endTime = `${d(1)}T15:30:00.000Z`;
 
     const concurrentRequests = Array.from({ length: 5 }, (_, i) => ({
       roomId: targetRoom.id,
@@ -50,8 +53,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
       roomId: room.id,
       userId: 'usr-student-1',
       title: 'Morning Seminar',
-      startTime: '2026-12-21T10:00:00.000Z',
-      endTime: '2026-12-21T11:00:00.000Z',
+      startTime: `${d(2)}T10:00:00.000Z`,
+      endTime: `${d(2)}T11:00:00.000Z`,
       creatorName: 'Alice',
       creatorEmail: 'alice@iitbhu.ac.in'
     });
@@ -60,8 +63,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
       roomId: room.id,
       userId: 'usr-faculty-1',
       title: 'Midday Lecture',
-      startTime: '2026-12-21T11:00:00.000Z',
-      endTime: '2026-12-21T12:00:00.000Z',
+      startTime: `${d(2)}T11:00:00.000Z`,
+      endTime: `${d(2)}T12:00:00.000Z`,
       creatorName: 'Prof. Davis',
       creatorEmail: 'davis@iitbhu.ac.in'
     });
@@ -82,8 +85,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
       roomId: room.id,
       userId: 'usr-student-1',
       title: 'Session With Buffer',
-      startTime: '2026-12-22T10:00:00.000Z',
-      endTime: '2026-12-22T11:00:00.000Z',
+      startTime: `${d(3)}T10:00:00.000Z`,
+      endTime: `${d(3)}T11:00:00.000Z`,
       creatorName: 'Alice',
       creatorEmail: 'alice@iitbhu.ac.in'
     });
@@ -94,8 +97,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
       roomId: room.id,
       userId: 'usr-student-2',
       title: 'Too Close Session',
-      startTime: '2026-12-22T11:00:00.000Z',
-      endTime: '2026-12-22T12:00:00.000Z',
+      startTime: `${d(3)}T11:00:00.000Z`,
+      endTime: `${d(3)}T12:00:00.000Z`,
       creatorName: 'Bob',
       creatorEmail: 'bob@iitbhu.ac.in'
     });
@@ -106,8 +109,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
       roomId: room.id,
       userId: 'usr-student-2',
       title: 'After Buffer Session',
-      startTime: '2026-12-22T11:15:00.000Z',
-      endTime: '2026-12-22T12:15:00.000Z',
+      startTime: `${d(3)}T11:15:00.000Z`,
+      endTime: `${d(3)}T12:15:00.000Z`,
       creatorName: 'Bob',
       creatorEmail: 'bob@iitbhu.ac.in'
     });
@@ -119,8 +122,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
     await dbManager.createMaintenanceBlock(
       {
         roomId: room.id,
-        startTime: '2026-12-23T09:00:00.000Z',
-        endTime: '2026-12-23T12:00:00.000Z',
+        startTime: `${d(4)}T09:00:00.000Z`,
+        endTime: `${d(4)}T12:00:00.000Z`,
         reason: 'Acoustic panel calibration'
       },
       { id: 'usr-admin', email: 'admin@iitbhu.ac.in' }
@@ -130,8 +133,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
       roomId: room.id,
       userId: 'usr-student-1',
       title: 'Guest Lecture',
-      startTime: '2026-12-23T10:00:00.000Z',
-      endTime: '2026-12-23T11:00:00.000Z',
+      startTime: `${d(4)}T10:00:00.000Z`,
+      endTime: `${d(4)}T11:00:00.000Z`,
       creatorName: 'Student',
       creatorEmail: 'student@iitbhu.ac.in'
     });
@@ -151,8 +154,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
         roomId: room.id,
         userId: 'usr-student-1',
         title: 'Emergency Lab Session',
-        startTime: '2026-12-24T10:00:00.000Z',
-        endTime: '2026-12-24T11:00:00.000Z',
+        startTime: `${d(5)}T10:00:00.000Z`,
+        endTime: `${d(5)}T11:00:00.000Z`,
         creatorName: 'Charlie',
         creatorEmail: 'charlie@iitbhu.ac.in'
       })
@@ -166,8 +169,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
       roomId: room.id,
       userId: 'usr-faculty-1',
       title: 'Initial Conference',
-      startTime: '2026-12-25T09:00:00.000Z',
-      endTime: '2026-12-25T10:30:00.000Z',
+      startTime: `${d(6)}T09:00:00.000Z`,
+      endTime: `${d(6)}T10:30:00.000Z`,
       creatorName: 'Dr. Jenkins',
       creatorEmail: 'jenkins@iitbhu.ac.in'
     });
@@ -180,8 +183,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
         roomId: room.id,
         userId: 'usr-student-3',
         title: 'Second Attempt Session',
-        startTime: '2026-12-25T09:00:00.000Z',
-        endTime: '2026-12-25T10:30:00.000Z',
+        startTime: `${d(6)}T09:00:00.000Z`,
+        endTime: `${d(6)}T10:30:00.000Z`,
         creatorName: 'Diana',
         creatorEmail: 'diana@iitbhu.ac.in'
       });
@@ -192,7 +195,7 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
   it('blocks non-admin bookings on configured institutional holidays', async () => {
     const room = SEED_ROOMS[0];
     await dbManager.updateConfig(
-      { holidays: [{ id: 'hol-1', date: '2026-12-26', name: 'Campus Foundation Day' }] },
+      { holidays: [{ id: 'hol-1', date: d(7), name: 'Campus Foundation Day' }] },
       { id: 'usr-admin', email: 'admin@iitbhu.ac.in' }
     );
 
@@ -201,8 +204,8 @@ describe('Concurrency Engine, Availability Policy & Booking Mutex', () => {
         roomId: room.id,
         userId: 'usr-student-1',
         title: 'Holiday Meeting',
-        startTime: '2026-12-26T10:00:00.000Z',
-        endTime: '2026-12-26T11:00:00.000Z',
+        startTime: `${d(7)}T10:00:00.000Z`,
+        endTime: `${d(7)}T11:00:00.000Z`,
         creatorName: 'Student',
         creatorEmail: 'student@iitbhu.ac.in',
         isAdmin: false

@@ -20,6 +20,7 @@ v1Router.get('/health', (req, res) => {
     version: '2.0.0',
     service: 'Campus Room Scheduler API',
     storageMode: dbManager.getStorageMode(),
+    firestoreAuth: dbManager.getFirestoreAuthMode(),
     aiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() !== ''),
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),

@@ -1,4 +1,77 @@
+import { createSign } from 'node:crypto';
 import { resolveFirebaseConfig } from './firebaseAuthVerify.js';
+
+/**
+ * Optional privileged server credential. When FIREBASE_SERVICE_ACCOUNT (raw JSON or base64 JSON)
+ * is configured, the API talks to Firestore as the service account (IAM, bypasses security rules)
+ * because the Express layer already enforces auth, RBAC and booking validation. Without it the
+ * end-user's Firebase ID token is forwarded and firestore.rules apply.
+ */
+interface ServiceAccount { client_email: string; private_key: string; token_uri?: string }
+let cachedSa: ServiceAccount | null | undefined;
+let cachedAccess: { token: string; exp: number } | null = null;
+let inflightAccess: Promise<string> | null = null;
+
+function loadServiceAccount(): ServiceAccount | null {
+  if (cachedSa !== undefined) return cachedSa;
+  const raw = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+  cachedSa = null;
+  if (raw) {
+    try {
+      const json = raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
+      const sa = JSON.parse(json);
+      if (sa.client_email && sa.private_key) {
+        cachedSa = { ...sa, private_key: String(sa.private_key).replace(/\\n/g, '\n') };
+      }
+    } catch {
+      console.warn('FIREBASE_SERVICE_ACCOUNT is set but could not be parsed; falling back to user tokens.');
+    }
+  }
+  return cachedSa;
+}
+
+export function hasServiceAccount(): boolean {
+  return loadServiceAccount() !== null;
+}
+
+async function getServiceAccessToken(sa: ServiceAccount): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  if (cachedAccess && cachedAccess.exp - 60 > now) return cachedAccess.token;
+  // Share one exchange between concurrent callers instead of stampeding the token endpoint.
+  if (!inflightAccess) {
+    inflightAccess = exchangeServiceAccessToken(sa, now).finally(() => {
+      inflightAccess = null;
+    });
+  }
+  return inflightAccess;
+}
+
+async function exchangeServiceAccessToken(sa: ServiceAccount, now: number): Promise<string> {
+  const tokenUri = sa.token_uri || 'https://oauth2.googleapis.com/token';
+  const b64 = (o: any) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/datastore',
+    aud: tokenUri,
+    iat: now,
+    exp: now + 3600
+  })}`;
+  const signature = createSign('RSA-SHA256').update(unsigned).sign(sa.private_key).toString('base64url');
+  const res = await fsFetch(tokenUri, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: `${unsigned}.${signature}`
+    })
+  });
+  if (!res.ok) {
+    throw new Error(`Service account token exchange failed (${res.status}): ${await res.text()}`);
+  }
+  const json = (await res.json()) as any;
+  cachedAccess = { token: json.access_token, exp: now + Number(json.expires_in || 3600) };
+  return cachedAccess.token;
+}
 
 export interface FirestoreDocument {
   id: string;
@@ -91,18 +164,32 @@ function fromDoc(docJson: any): FirestoreDocument {
   };
 }
 
-function buildHeaders(idToken?: string): Record<string, string> {
+const REQUEST_TIMEOUT_MS = Number(process.env.FIRESTORE_TIMEOUT_MS || 10000);
+
+/** fetch with a hard timeout so a slow Google endpoint cannot hang a serverless invocation. */
+function fsFetch(url: string, init: RequestInit): Promise<Response> {
+  return fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+}
+
+async function buildHeaders(idToken?: string): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json'
   };
-  if (idToken) {
-    headers['Authorization'] = `Bearer ${idToken}`;
+  const sa = loadServiceAccount();
+  const bearer = sa ? await getServiceAccessToken(sa) : idToken;
+  if (bearer) {
+    headers['Authorization'] = `Bearer ${bearer}`;
   }
   return headers;
 }
 
 export const firestoreRest = {
-  async listCollection(collectionName: string, idToken?: string, pageSize: number = 300): Promise<FirestoreDocument[]> {
+  async listCollection(
+    collectionName: string,
+    idToken?: string,
+    pageSize: number = 300,
+    maxDocs: number = Infinity
+  ): Promise<FirestoreDocument[]> {
     const docs: FirestoreDocument[] = [];
     let pageToken: string | undefined;
 
@@ -113,9 +200,9 @@ export const firestoreRest = {
         url.searchParams.set('pageToken', pageToken);
       }
 
-      const res = await fetch(url.toString(), {
+      const res = await fsFetch(url.toString(), {
         method: 'GET',
-        headers: buildHeaders(idToken)
+        headers: await buildHeaders(idToken)
       });
 
       if (!res.ok) {
@@ -130,16 +217,16 @@ export const firestoreRest = {
         }
       }
       pageToken = json.nextPageToken;
-    } while (pageToken);
+    } while (pageToken && docs.length < maxDocs);
 
     return docs;
   },
 
   async getDocument(collectionName: string, docId: string, idToken?: string): Promise<FirestoreDocument | null> {
     const url = `${getBaseUrl()}/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
-    const res = await fetch(url, {
+    const res = await fsFetch(url, {
       method: 'GET',
-      headers: buildHeaders(idToken)
+      headers: await buildHeaders(idToken)
     });
 
     if (res.status === 404) {
@@ -169,9 +256,9 @@ export const firestoreRest = {
       url.searchParams.set('currentDocument.updateTime', precondition.updateTime);
     }
 
-    const res = await fetch(url.toString(), {
+    const res = await fsFetch(url.toString(), {
       method: 'PATCH',
-      headers: buildHeaders(idToken),
+      headers: await buildHeaders(idToken),
       body: JSON.stringify({ fields: toFields(data) })
     });
 
@@ -188,13 +275,15 @@ export const firestoreRest = {
 
   async deleteDocument(collectionName: string, docId: string, idToken?: string): Promise<void> {
     const url = `${getBaseUrl()}/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
-    const res = await fetch(url, {
+    const res = await fsFetch(url, {
       method: 'DELETE',
-      headers: buildHeaders(idToken)
+      headers: await buildHeaders(idToken)
     });
     if (!res.ok && res.status !== 404) {
       const text = await res.text();
-      throw new Error(`Firestore delete ${collectionName}/${docId} failed (${res.status}): ${text}`);
+      const err: any = new Error(`Firestore delete ${collectionName}/${docId} failed (${res.status}): ${text}`);
+      err.status = res.status;
+      throw err;
     }
   },
 
@@ -235,16 +324,19 @@ export const firestoreRest = {
       return writeObj;
     });
 
-    const res = await fetch(commitUrl, {
+    const res = await fsFetch(commitUrl, {
       method: 'POST',
-      headers: buildHeaders(idToken),
+      headers: await buildHeaders(idToken),
       body: JSON.stringify({ writes: formattedWrites })
     });
 
     if (!res.ok) {
       const text = await res.text();
       const err: any = new Error(`Firestore atomic commit failed (${res.status}): ${text}`);
-      err.status = res.status;
+      // Firestore reports a lost optimistic-concurrency race as FAILED_PRECONDITION (400),
+      // ALREADY_EXISTS (409) or ABORTED (409). Normalise all of them to 409 so callers retry.
+      const isPreconditionRace = /FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED/.test(text);
+      err.status = isPreconditionRace ? 409 : res.status;
       throw err;
     }
   }

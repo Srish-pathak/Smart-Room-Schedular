@@ -296,6 +296,7 @@ cp .env.example .env
 | `VITE_API_URL` | No | Client | API prefix (default `/api/v1`) |
 | `SUPABASE_URL` | Conditional | Server | Supabase project URL; enables PostgreSQL adapter when paired with service key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Conditional | Server | Supabase server key (never expose to client!) |
+| `FIREBASE_SERVICE_ACCOUNT` | Recommended (Firestore mode) | Server | Firebase service-account JSON (raw or base64). Lets the API write to Firestore with IAM rights instead of user tokens; fixes `DATABASE_PERMISSION_DENIED` on bookings. Never expose to client! |
 | `SUPABASE_ANON_KEY` | No | Server | Fallback Supabase key |
 | `ADMIN_EMAILS` | Recommended | Server | Comma-separated email addresses automatically granted `admin` role on sign-in |
 | `CAMPUS_TIMEZONE` | No | Server | IANA timezone for operational hour/holiday checks (default `Asia/Kolkata`) |
@@ -322,11 +323,27 @@ cp .env.example .env
 
 ### Option B: Cloud Firestore
 
-1. Deploy `firestore.rules` to your Firebase project:
+**Core idea:** the browser never writes to the database directly. It calls the API (`/api/v1`), and the API checks login, role and booking rules, then saves to Firestore. For the save to work, the server must have its **own** Firestore access, which a service account gives it.
+
+1. **Give the server access (required):**
+   - Firebase Console → Project settings → **Service accounts** → **Generate new private key** (downloads a JSON file).
+   - Put the whole JSON (or its base64) in `FIREBASE_SERVICE_ACCOUNT` in `.env` and in Vercel → Settings → Environment Variables.
+   - Keep this key secret: never commit it and never prefix it with `VITE_`.
+2. **Deploy the rules** (protects any direct client access):
    ```bash
    firebase deploy --only firestore:rules
    ```
-2. Set `ADMIN_EMAILS` in `.env` / Vercel so designated administrators receive `admin` access upon signing in.
+3. Set `ADMIN_EMAILS` so designated administrators get `admin` access when they sign in.
+4. Redeploy on Vercel (env changes apply only to new deployments).
+
+Step-by-step credential guide: [docs/CREDENTIALS_SETUP.md](docs/CREDENTIALS_SETUP.md)
+
+**Check it works:**
+- `GET /api/v1/health` shows `"storageMode": "firestore"` and `"firestoreAuth": "service-account"` (if it says `user-token`, the key is missing or malformed).
+- Sign in and book an "Instant confirm" room: it should show as confirmed, with no `DATABASE_PERMISSION_DENIED` error.
+- Sign in with an `ADMIN_EMAILS` account: the Admin panel opens and can approve a pending booking.
+
+> Without `FIREBASE_SERVICE_ACCOUNT`, the server falls back to using each user's own login token, so `firestore.rules` decide every write. Bookings work once the rules are deployed, but admin actions only work for users whose Firestore profile has `role: "admin"`.
 
 ---
 
@@ -398,6 +415,7 @@ Current automated suite (`7` test files, `57` tests passing):
    - `ADMIN_EMAILS=your-admin@iitbhu.ac.in`
    - `CAMPUS_TIMEZONE=Asia/Kolkata`
    - *(Recommended)* `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+   - *(Required for Firestore mode)* `FIREBASE_SERVICE_ACCOUNT`
    - *(Optional)* `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash`
 4. Verify `vercel.json` routes `/api/v1/(.*)` to `/api/v1?__path=$1` (handled by `api/v1.ts`) and `/api/health` + `/api/ai/recommend` cleanly without falling back to `index.html`.
 5. In **Firebase Console -> Authentication -> Settings -> Authorized Domains**, add `smart-room-schedular.vercel.app`.
@@ -463,6 +481,7 @@ Key screens available in the deployed application (`https://smart-room-schedular
 | `401 UNAUTHORIZED` when booking | Expired Firebase token or unauthenticated client | Sign out and sign back in; verify Firebase Authorized Domains includes your deployment domain |
 | `403 FORBIDDEN` on Admin endpoints | Signed-in email not promoted to `admin` | Add email to `ADMIN_EMAILS` env var in Vercel / `.env` or promote via an existing admin |
 | Google Sign-In blocked by domain error | Vercel domain missing in Firebase Console | Add `smart-room-schedular.vercel.app` in Firebase Console -> Auth -> Settings -> Authorized Domains |
+| `DATABASE_PERMISSION_DENIED` when booking or in Admin panel | Server has no Firestore access of its own, or `firestore.rules` not deployed | Set `FIREBASE_SERVICE_ACCOUNT`, run `firebase deploy --only firestore:rules`, then redeploy |
 | Booking rejected with `409 Conflict` | Overlapping `Approved` booking or maintenance window | Select a sister room suggested in the conflict alert or check the Schedule grid |
 
 ---

@@ -13,7 +13,7 @@ import {
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { findBookingConflicts, checkIntervalOverlap } from '../lib/conflictSolver.js';
 import { canTransitionBookingStatus } from '../auth/rbac.js';
-import { firestoreRest } from './firestoreRest.js';
+import { firestoreRest, hasServiceAccount } from './firestoreRest.js';
 import { resolveFirebaseConfig } from './firebaseAuthVerify.js';
 
 export const SAMPLE_BUILDINGS: BuildingRecord[] = [
@@ -432,7 +432,11 @@ class DatabaseManager {
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 
-    if (process.env.NODE_ENV === 'test' || process.env.STORAGE_MODE === 'memory') {
+    const forcedFirestore = process.env.STORAGE_MODE === 'firestore';
+    if (
+      process.env.STORAGE_MODE === 'memory' ||
+      (process.env.NODE_ENV === 'test' && !forcedFirestore)
+    ) {
       this.storageMode = 'memory-test';
       return;
     }
@@ -450,6 +454,11 @@ class DatabaseManager {
     const fb = resolveFirebaseConfig();
     if (fb.projectId) {
       this.storageMode = 'firestore';
+      if (!hasServiceAccount() && process.env.NODE_ENV === 'production') {
+        console.warn(
+          '[storage] Firestore mode without FIREBASE_SERVICE_ACCOUNT: writes use end-user tokens and depend on deployed firestore.rules.'
+        );
+      }
     } else {
       this.storageMode = 'memory-test';
     }
@@ -457,6 +466,12 @@ class DatabaseManager {
 
   getStorageMode(): StorageMode {
     return this.storageMode;
+  }
+
+  /** How the API authenticates to Firestore (only meaningful in firestore mode). */
+  getFirestoreAuthMode(): 'service-account' | 'user-token' | 'n/a' {
+    if (this.storageMode !== 'firestore') return 'n/a';
+    return hasServiceAccount() ? 'service-account' : 'user-token';
   }
 
   // Only used in tests to reset in-memory state cleanly
@@ -1995,7 +2010,7 @@ class DatabaseManager {
 
     if (this.storageMode === 'firestore' && token) {
       try {
-        const docs = await firestoreRest.listCollection('audit_logs', token, limit);
+        const docs = await firestoreRest.listCollection('audit_logs', token, Math.min(limit, 300), limit);
         return docs
           .map((d) => ({
             id: d.id,

@@ -55,9 +55,14 @@ export function errorHandler(err: any, req: Request, res: Response, next: NextFu
   }
 
   if (msg.includes('PERMISSION_DENIED') || msg.includes('(403)')) {
+    console.error(
+      'Firestore permission denied. Configure FIREBASE_SERVICE_ACCOUNT on the server or deploy firestore.rules.',
+      msg
+    );
     return res.status(403).json({
       error: 'DATABASE_PERMISSION_DENIED',
-      message: 'Database write denied by Firestore security rules. Ensure you have required permissions or deploy firestore.rules / configure SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY.'
+      message:
+        'The database rejected this action for your account. Please contact the room administrator if this keeps happening.'
     });
   }
 

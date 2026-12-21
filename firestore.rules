@@ -30,6 +30,24 @@ service cloud.firestore {
       );
     }
 
+    // Built-in sample rooms (SEED_ROOMS in src/server/db.ts) that are instant-confirm.
+    // They are served from code until an admin seeds the rooms collection, so a booking
+    // for them must not depend on the room document already existing.
+    function isInstantConfirmSampleRoom(roomId) {
+      return roomId in [
+        '11111111-1111-1111-1111-111111111111',
+        '22222222-2222-2222-2222-222222222222',
+        '66666666-6666-6666-6666-666666666666',
+        '77777777-7777-7777-7777-777777777777'
+      ];
+    }
+
+    function roomAllowsInstantConfirm(roomId) {
+      return exists(/databases/$(database)/documents/rooms/$(roomId))
+        ? get(/databases/$(database)/documents/rooms/$(roomId)).data.requiresApproval == false
+        : isInstantConfirmSampleRoom(roomId);
+    }
+
     function isValidTimeInterval(data) {
       return data.startTime is string &&
              data.endTime is string &&
@@ -38,7 +56,8 @@ service cloud.firestore {
 
     // User Profiles: owners cannot self-promote to admin
     match /users/{userId} {
-      allow read: if true;
+      // Profiles contain emails: never world-readable.
+      allow read: if isOwner(userId) || isAdmin();
       allow create: if isAdmin() || (
         isOwner(userId) &&
         (request.resource.data.role == 'student' || request.resource.data.role == 'faculty')
@@ -71,7 +90,10 @@ service cloud.firestore {
     // Atomic Schedule Slot Locks
     match /room_schedules/{scheduleId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow create, update: if isAuthenticated() &&
+                               request.resource.data.intervals is list &&
+                               scheduleId == request.resource.data.roomId + '_' + request.resource.data.date;
+      allow delete: if isAdmin();
     }
 
     // Bookings collection: strict lifecycle rules
@@ -86,8 +108,7 @@ service cloud.firestore {
                          request.resource.data.status == 'Pending' ||
                          (
                            request.resource.data.status == 'Approved' &&
-                           exists(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)) &&
-                           get(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.requiresApproval == false
+                           roomAllowsInstantConfirm(request.resource.data.roomId)
                          )
                        );
 
@@ -104,13 +125,14 @@ service cloud.firestore {
     }
 
     match /notifications/{notificationId} {
-      allow read: if isAuthenticated();
-      allow write: if isAuthenticated();
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
     match /audit_logs/{logId} {
       allow read: if isAdmin();
-      allow create: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.actorId == request.auth.uid;
       allow update, delete: if false;
     }
   }
