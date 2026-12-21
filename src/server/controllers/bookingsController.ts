@@ -3,7 +3,16 @@ import { dbManager } from '../db.js';
 import { CreateBookingSchema, RejectBookingSchema } from '../types.js';
 import { validateBookingInterval } from '../../lib/conflictSolver.js';
 
-function generateIcsContent(booking: any, room: any): string {
+/** RFC 5545 §3.3.11 TEXT escaping: prevents broken files and injected iCalendar properties. */
+export function escapeIcsText(value: unknown): string {
+  return String(value ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r\n|\r|\n/g, '\\n');
+}
+
+export function generateIcsContent(booking: any, room: any): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   const formatUtcDate = (d: Date) =>
     `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
@@ -19,13 +28,15 @@ function generateIcsContent(booking: any, room: any): string {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${booking.id}@campus-room-scheduler`,
+    `UID:${escapeIcsText(booking.id)}@campus-room-scheduler`,
     `DTSTAMP:${createdIso}`,
     `DTSTART:${startIso}`,
     `DTEND:${endIso}`,
-    `SUMMARY:${booking.title}`,
-    `DESCRIPTION:${booking.purpose || 'Campus Room Reservation'} (Type: ${booking.bookingType || 'Academic'}, Attendees: ${booking.attendeeCount || 1}, Booked by ${booking.creatorName})`,
-    `LOCATION:${room ? `${room.name}, ${room.building}` : 'Campus Room'}`,
+    `SUMMARY:${escapeIcsText(booking.title)}`,
+    `DESCRIPTION:${escapeIcsText(
+      `${booking.purpose || 'Campus Room Reservation'} (Type: ${booking.bookingType || 'Academic'}, Attendees: ${booking.attendeeCount || 1}, Booked by ${booking.creatorName})`
+    )}`,
+    `LOCATION:${escapeIcsText(room ? `${room.name}, ${room.building}` : 'Campus Room')}`,
     `STATUS:${booking.status === 'Approved' ? 'CONFIRMED' : 'TENTATIVE'}`,
     'END:VEVENT',
     'END:VCALENDAR'
@@ -343,7 +354,10 @@ export const bookingsController = {
 
   async exportIcs(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = req.params.id.replace('.ics', '');
+      const id = req.params.id.replace(/\.ics$/, '');
+      if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) {
+        return res.status(404).send('Booking not found');
+      }
       const booking = await dbManager.getBookingById(id, req.authToken);
 
       if (!booking) {
