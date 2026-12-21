@@ -74,6 +74,33 @@ Firebase Console → **Authentication** → **Settings** → **Authorized domain
 
 ## Troubleshooting
 
+### Booking fails with "The database rejected this action for your account"
+
+This is the most common problem. It is a setup issue, not a code bug.
+
+**Why it happens:** Vercel has no `FIREBASE_SERVICE_ACCOUNT`, so the API saves bookings using the signed-in user's token. Firestore's security rules then block the write.
+
+**How to confirm:** open `https://<your-domain>/api/v1/health`.
+
+| `firestoreAuth` shows | Meaning |
+|---|---|
+| `"service-account"` | Setup is correct. Bookings should work |
+| `"user-token"` | The key is missing or invalid. Do the fix below |
+
+**Fix:**
+1. Firebase Console → ⚙️ Project settings → **Service accounts** → **Generate new private key**.
+2. Vercel → Settings → **Environment Variables**: create `FIREBASE_SERVICE_ACCOUNT` and paste the **entire** contents of the JSON file. Choose the **Production** environment.
+3. Vercel → Deployments → latest → ⋯ → **Redeploy**. Saving the variable alone is not enough.
+4. Open `/api/v1/health` again. It must now show `"service-account"`. Then try the booking again.
+
+If it still shows `"user-token"`, the pasted value is not valid JSON. It must start with `{` and include the `private_key` field. Delete the variable, paste the file contents again, and redeploy.
+
+### Still seeing the old screens after a deploy
+
+The browser has cached the previous version. Press **Ctrl+Shift+R** (Mac: **Cmd+Shift+R**). On a phone, close the tab and open the site again.
+
+### Other problems
+
 | Problem | Fix |
 |---|---|
 | `DATABASE_PERMISSION_DENIED` | `/api/v1/health` probably shows `user-token`. Set `FIREBASE_SERVICE_ACCOUNT` correctly and redeploy |
