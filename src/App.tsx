@@ -15,6 +15,8 @@ import { SimpleBookingModal } from './components/clean/SimpleBookingModal';
 import { RoomDetailsModal } from './components/clean/RoomDetailsModal';
 import { LoginView } from './components/LoginView';
 import { PageSkeleton, PageSkeletonVariant } from './components/clean/Skeleton';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { NetworkStatusBanner } from './components/common/NetworkStatusBanner';
 
 export default function App() {
   const { user: authUser, loading: authLoading, signIn, signUp, signInWithGoogle, logout: centralLogout } = useAuth();
@@ -71,6 +73,7 @@ export default function App() {
   const [loadingData, setLoadingData] = useState(true);
   // Skeletons only on the first load; later refreshes keep showing current data.
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  const [isSlowLoad, setIsSlowLoad] = useState(false);
   const [apiLoadError, setApiLoadError] = useState<string | null>(null);
 
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
@@ -132,6 +135,16 @@ export default function App() {
   useEffect(() => {
     refreshData();
   }, [refreshData]);
+
+  // Tell the user when loading takes unusually long (slow 3G, cold serverless start).
+  useEffect(() => {
+    if (!loadingData) {
+      setIsSlowLoad(false);
+      return;
+    }
+    const t = window.setTimeout(() => setIsSlowLoad(true), 6000);
+    return () => window.clearTimeout(t);
+  }, [loadingData]);
 
   // Prevent unauthorized URL/tab access to admin view
   useEffect(() => {
@@ -247,10 +260,20 @@ export default function App() {
           </div>
         )}
 
+        {isSlowLoad && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-5 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-sm"
+          >
+            {hasLoadedOnce ? 'Updating… this is taking longer than usual.' : 'Still loading… your connection seems slow. Hang tight.'}
+          </div>
+        )}
+
         {!hasLoadedOnce && loadingData ? (
           <PageSkeleton variant={activeTab as PageSkeletonVariant} />
         ) : (
-          <>
+          <ErrorBoundary variant="section" resetKey={activeTab}>
 
         {activeTab === 'home' && (
           <HomeDashboard
@@ -347,9 +370,11 @@ export default function App() {
             onNotify={showToast}
           />
         )}
-          </>
+          </ErrorBoundary>
         )}
       </main>
+
+      <NetworkStatusBanner onReconnect={refreshData} />
 
       <SimpleBookingModal
         room={bookingModalRoom}

@@ -45,14 +45,52 @@ async function getAuthHeaders(forceRefresh = false): Promise<Record<string, stri
 
 const OFFLINE_MESSAGE = 'You appear to be offline. Check your internet connection and try again.';
 const NETWORK_MESSAGE = 'We couldn’t reach the server. Please try again in a moment.';
+const READ_TIMEOUT_MESSAGE = 'The server is taking too long to respond. Please try again.';
+// A write may still have gone through, so tell the user to check before repeating it.
+const WRITE_TIMEOUT_MESSAGE =
+  'This is taking longer than expected. Please check My Bookings before trying again, so you don’t book twice.';
 
-/** fetch that turns low-level network failures into a friendly ApiError. */
+const READ_TIMEOUT_MS = 15000;
+const WRITE_TIMEOUT_MS = 25000;
+const READ_RETRIES = 2; // GET only: safe to repeat
+const RETRYABLE_STATUS = new Set([502, 503, 504]);
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * fetch with a timeout, automatic retry with backoff for idempotent GETs on network
+ * errors / timeouts / 502-504, and friendly ApiErrors instead of raw TypeErrors.
+ */
 async function safeFetch(url: string, init: RequestInit): Promise<Response> {
-  try {
-    return await fetch(url, init);
-  } catch {
-    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-    throw new ApiError(offline ? OFFLINE_MESSAGE : NETWORK_MESSAGE, 0, { code: 'NETWORK_ERROR' });
+  const method = (init.method || 'GET').toUpperCase();
+  const isRead = method === 'GET';
+  const timeoutMs = isRead ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS;
+  const maxAttempts = isRead ? READ_RETRIES + 1 : 1;
+
+  for (let attempt = 1; ; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...init, signal: controller.signal });
+      if (isRead && RETRYABLE_STATUS.has(res.status) && attempt < maxAttempts) {
+        await sleep(400 * 2 ** (attempt - 1));
+        continue;
+      }
+      return res;
+    } catch (err: any) {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (offline) throw new ApiError(OFFLINE_MESSAGE, 0, { code: 'OFFLINE' });
+      if (attempt < maxAttempts) {
+        await sleep(400 * 2 ** (attempt - 1));
+        continue;
+      }
+      if (err?.name === 'AbortError') {
+        throw new ApiError(isRead ? READ_TIMEOUT_MESSAGE : WRITE_TIMEOUT_MESSAGE, 0, { code: 'TIMEOUT' });
+      }
+      throw new ApiError(NETWORK_MESSAGE, 0, { code: 'NETWORK_ERROR' });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }
 
