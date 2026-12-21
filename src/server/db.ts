@@ -10,6 +10,7 @@ import {
   BuildingRecord,
   DepartmentRecord
 } from './types.js';
+import { randomUUID } from 'node:crypto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { findBookingConflicts, checkIntervalOverlap } from '../lib/conflictSolver.js';
 import { canTransitionBookingStatus } from '../auth/rbac.js';
@@ -1515,7 +1516,8 @@ class DatabaseManager {
         params.isAdmin || !room.requiresApproval ? 'Approved' : 'Pending';
 
       const newBooking: BookingRecord = {
-        id: `bk-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        // Unguessable: the .ics export endpoint is public and keyed by booking id.
+        id: `bk-${randomUUID()}`,
         roomId: params.roomId,
         userId: params.userId,
         title: params.title,
