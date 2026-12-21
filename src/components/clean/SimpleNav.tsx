@@ -63,7 +63,7 @@ export const SimpleNav: React.FC<SimpleNavProps> = ({
               <h1 className="font-bold text-[#163C32] dark:text-[#EAF7EF] text-sm tracking-tight leading-tight truncate">
                 Campus Scheduler
               </h1>
-              <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8] truncate">IIT (BHU), Varanasi</p>
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] truncate">IIT (BHU), Varanasi</p>
             </div>
           </div>
 
@@ -96,7 +96,7 @@ export const SimpleNav: React.FC<SimpleNavProps> = ({
                   <span>{item.label}</span>
                 </span>
                 {item.badge > 0 && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
                     {item.badge}
                   </span>
                 )}
@@ -114,7 +114,7 @@ export const SimpleNav: React.FC<SimpleNavProps> = ({
               <p className="text-xs font-semibold text-[#1F2937] dark:text-[#F3F7F4] truncate">
                 {user?.fullName || user?.name || user?.email || 'Campus User'}
               </p>
-              <span className="inline-block text-[10px] font-semibold text-[#218C65] dark:text-[#48B987] capitalize">
+              <span className="inline-block text-[11px] font-semibold text-[#218C65] dark:text-[#48B987] capitalize">
                 {user?.role || 'student'}
               </span>
             </div>
@@ -181,7 +181,7 @@ export const SimpleNav: React.FC<SimpleNavProps> = ({
                   <span>{item.label}</span>
                 </span>
                 {item.badge > 0 && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
                     {item.badge}
                   </span>
                 )}
@@ -201,7 +201,7 @@ export const SimpleNav: React.FC<SimpleNavProps> = ({
       )}
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-[#132D26] border-t border-[#E2EAE4] dark:border-[#1D453B] z-40 flex items-center justify-around py-1.5 px-1">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-[#132D26] border-t border-[#E2EAE4] dark:border-[#1D453B] z-40 flex items-center justify-around py-1.5 px-1 pb-safe">
         {navItems.slice(0, 5).map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -209,7 +209,7 @@ export const SimpleNav: React.FC<SimpleNavProps> = ({
             <button
               key={item.id}
               onClick={() => onSelectTab(item.id)}
-              className={`flex flex-col items-center justify-center py-1 px-1.5 rounded-lg text-[10px] font-medium ${
+              className={`flex flex-col items-center justify-center py-1 px-1.5 rounded-lg text-[11px] font-medium ${
                 isActive ? 'text-[#218C65] dark:text-[#48B987]' : 'text-[#64748B] dark:text-slate-400'
               }`}
             >

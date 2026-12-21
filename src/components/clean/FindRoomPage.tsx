@@ -397,11 +397,11 @@ export const FindRoomPage: React.FC<FindRoomPageProps> = ({
                     loading="lazy"
                   />
                   <div className="absolute top-3 left-3 flex gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#163C32]/90 text-white">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#163C32]/90 text-white">
                       {room.roomType}
                     </span>
                     {room.isSampleData && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 text-[#163C32]">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 text-[#163C32]">
                         Sample Template
                       </span>
                     )}

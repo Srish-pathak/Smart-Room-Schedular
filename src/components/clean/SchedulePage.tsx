@@ -193,7 +193,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                         <div className="text-xs font-bold text-[#163C32] dark:text-[#EAF7EF] truncate max-w-[180px]">
                           {room.name}
                         </div>
-                        <div className="text-[10px] text-[#64748B]">
+                        <div className="text-[11px] text-[#64748B]">
                           {room.roomNumber} • {room.capacity} seats {roomUnavailable ? `• ${room.operationalStatus}` : ''}
                         </div>
                       </td>
@@ -201,7 +201,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                         if (roomUnavailable) {
                           return (
                             <td key={h} className="p-1 border-l border-[#E2EAE4] dark:border-[#1D453B]">
-                              <div className="h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-[9px] text-slate-400 flex items-center justify-center">
+                              <div className="h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-400 flex items-center justify-center">
                                 Off
                               </div>
                             </td>
@@ -213,7 +213,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                             <td key={h} className="p-1 border-l border-[#E2EAE4] dark:border-[#1D453B]">
                               <div
                                 title={state.maint.reason}
-                                className="h-9 rounded-lg bg-rose-100 dark:bg-rose-950/60 border border-rose-300 text-rose-800 dark:text-rose-200 text-[10px] font-semibold flex items-center justify-center px-1"
+                                className="h-9 rounded-lg bg-rose-100 dark:bg-rose-950/60 border border-rose-300 text-rose-800 dark:text-rose-200 text-[11px] font-semibold flex items-center justify-center px-1"
                               >
                                 <Wrench className="w-3 h-3" />
                               </div>
@@ -227,7 +227,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                               <button
                                 onClick={() => setSelectedBooking(state.booking)}
                                 title={`${state.booking.title} (${state.booking.status})`}
-                                className={`w-full h-9 rounded-lg text-[10px] font-semibold px-1 truncate cursor-pointer transition-transform hover:scale-[1.03] ${
+                                className={`w-full h-9 rounded-lg text-[11px] font-semibold px-1 truncate cursor-pointer transition-transform hover:scale-[1.03] ${
                                   isPending
                                     ? 'bg-amber-100 text-amber-900 border border-amber-300'
                                     : 'bg-[#218C65] text-white'
@@ -285,7 +285,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                   {weekDates.map((dStr) => (
                     <th key={dStr} className="p-2.5 text-center border-l border-[#E2EAE4] dark:border-[#1D453B]">
                       <div>{new Date(`${dStr}T12:00:00`).toLocaleDateString([], { weekday: 'short' })}</div>
-                      <div className="text-[10px] font-normal text-[#64748B]">{dStr}</div>
+                      <div className="text-[11px] font-normal text-[#64748B]">{dStr}</div>
                     </th>
                   ))}
                 </tr>
@@ -299,7 +299,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                       if (state.type === 'maintenance') {
                         return (
                           <td key={dStr} className="p-1 border-l border-[#E2EAE4] dark:border-[#1D453B]">
-                            <div className="h-9 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-semibold flex items-center justify-center px-1 truncate">
+                            <div className="h-9 rounded-lg bg-rose-100 text-rose-800 text-[11px] font-semibold flex items-center justify-center px-1 truncate">
                               Maint: {state.maint.reason}
                             </div>
                           </td>
@@ -310,7 +310,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                           <td key={dStr} className="p-1 border-l border-[#E2EAE4] dark:border-[#1D453B]">
                             <button
                               onClick={() => setSelectedBooking(state.booking)}
-                              className={`w-full h-9 rounded-lg text-[10px] font-semibold px-1.5 truncate cursor-pointer ${
+                              className={`w-full h-9 rounded-lg text-[11px] font-semibold px-1.5 truncate cursor-pointer ${
                                 state.booking.status === 'Pending'
                                   ? 'bg-amber-100 text-amber-900 border border-amber-300'
                                   : 'bg-[#218C65] text-white'
@@ -331,7 +331,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                                 endTime: `${pad(h + 1)}:00`
                               })
                             }
-                            className="w-full h-9 rounded-lg bg-[#EAF7EF]/40 hover:bg-[#DCEFE5] text-[10px] text-[#218C65] font-medium cursor-pointer"
+                            className="w-full h-9 rounded-lg bg-[#EAF7EF]/40 hover:bg-[#DCEFE5] text-[11px] text-[#218C65] font-medium cursor-pointer"
                           >
                             Open
                           </button>
@@ -384,7 +384,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                     </p>
                   </div>
                   <span
-                    className={`text-[10px] font-semibold px-2.5 py-1 rounded-full ${
+                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${
                       b.status === 'Approved' ? 'bg-[#EAF7EF] text-[#218C65]' : 'bg-amber-100 text-amber-800'
                     }`}
                   >
@@ -408,7 +408,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
           <div className="bg-white dark:bg-[#132D26] border border-[#E2EAE4] dark:border-[#1D453B] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#EAF7EF] text-[#218C65]">
+                <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#EAF7EF] text-[#218C65]">
                   {selectedBooking.status} • {selectedBooking.bookingType}
                 </span>
                 <h3 className="text-base font-bold text-[#163C32] dark:text-[#EAF7EF] mt-1.5">

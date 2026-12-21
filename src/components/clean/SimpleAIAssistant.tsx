@@ -255,7 +255,7 @@ export const SimpleAIAssistant: React.FC<SimpleAIAssistantProps> = ({ rooms, onB
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF7EF] text-[#218C65]">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAF7EF] text-[#218C65]">
                         #{idx + 1} Match • Score {rec.score}
                       </span>
                       <h3 className="font-bold text-base text-[#163C32] dark:text-[#EAF7EF]">{room.name}</h3>
