@@ -14,6 +14,7 @@ import { SimpleAdminPanel } from './components/clean/SimpleAdminPanel';
 import { SimpleBookingModal } from './components/clean/SimpleBookingModal';
 import { RoomDetailsModal } from './components/clean/RoomDetailsModal';
 import { LoginView } from './components/LoginView';
+import { PageSkeleton, PageSkeletonVariant } from './components/clean/Skeleton';
 
 export default function App() {
   const { user: authUser, loading: authLoading, signIn, signUp, signInWithGoogle, logout: centralLogout } = useAuth();
@@ -68,6 +69,8 @@ export default function App() {
   const [maintenanceBlocks, setMaintenanceBlocks] = useState<MaintenanceBlock[]>([]);
   const [config, setConfig] = useState<InstitutionalConfig | null>(null);
   const [loadingData, setLoadingData] = useState(true);
+  // Skeletons only on the first load; later refreshes keep showing current data.
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [apiLoadError, setApiLoadError] = useState<string | null>(null);
 
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
@@ -122,6 +125,7 @@ export default function App() {
       setApiLoadError(err?.message || 'Unable to connect to Campus Room Scheduler backend.');
     } finally {
       setLoadingData(false);
+      setHasLoadedOnce(true);
     }
   }, [authUser]);
 
@@ -172,10 +176,10 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F3F7F4] dark:bg-[#0C1E19] flex items-center justify-center">
-        <div className="text-center space-y-2">
-          <div className="w-8 h-8 border-2 border-[#218C65]/30 border-t-[#218C65] rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-medium text-[#64748B]">Verifying session...</p>
+      <div className="min-h-screen bg-[#F3F7F4] dark:bg-[#0C1E19] flex items-center justify-center p-6">
+        <div className="text-center space-y-3" role="status" aria-live="polite">
+          <div className="w-10 h-10 border-[3px] border-[#218C65]/25 border-t-[#218C65] rounded-full animate-spin mx-auto" />
+          <p className="text-sm font-medium text-[#64748B]">Signing you in…</p>
         </div>
       </div>
     );
@@ -226,15 +230,27 @@ export default function App() {
         pendingCount={pendingCount}
       />
 
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto max-w-6xl mx-auto w-full mb-16 md:mb-0">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 pt-5 pb-28 sm:px-6 md:px-8 md:py-8 overflow-y-auto">
         {apiLoadError && (
-          <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center justify-between gap-2">
+          <div
+            role="alert"
+            className="mb-5 p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-800 dark:text-red-200 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
             <span>{apiLoadError}</span>
-            <button onClick={refreshData} className="px-3 py-1 bg-red-600 text-white rounded-lg font-semibold cursor-pointer">
-              Retry
+            <button
+              onClick={refreshData}
+              disabled={loadingData}
+              className="self-start sm:self-auto px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white rounded-xl font-semibold cursor-pointer"
+            >
+              {loadingData ? 'Retrying…' : 'Try again'}
             </button>
           </div>
         )}
+
+        {!hasLoadedOnce && loadingData ? (
+          <PageSkeleton variant={activeTab as PageSkeletonVariant} />
+        ) : (
+          <>
 
         {activeTab === 'home' && (
           <HomeDashboard
@@ -242,7 +258,7 @@ export default function App() {
             rooms={rooms}
             bookings={bookings}
             maintenanceBlocks={maintenanceBlocks}
-            loading={loadingData}
+            loading={loadingData && !hasLoadedOnce}
             onFindRooms={(filters) => {
               setSearchFilters(filters);
               setActiveTab('rooms');
@@ -331,6 +347,8 @@ export default function App() {
             onNotify={showToast}
           />
         )}
+          </>
+        )}
       </main>
 
       <SimpleBookingModal
@@ -368,9 +386,13 @@ export default function App() {
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed z-[60] inset-x-4 bottom-20 sm:inset-x-auto sm:right-5 sm:bottom-5 md:max-w-sm flex justify-center sm:block"
+        >
           <div
-            className={`px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium ${
+            className={`px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
               toast.type === 'success'
                 ? 'bg-emerald-700 text-white border-emerald-600'
                 : toast.type === 'error'

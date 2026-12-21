@@ -1,3 +1,4 @@
+import { Skeleton } from './Skeleton';
 import React, { useState } from 'react';
 import { Calendar, Clock, Users, ArrowRight, Building2, CheckCircle2, AlertCircle, Activity } from 'lucide-react';
 import { Room, Booking, MaintenanceBlock } from '../../types';
@@ -141,29 +142,29 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* Real Database Summary Stats */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-4 shadow-xs">
           <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">Total Active Rooms</span>
-          <p className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] mt-1">{loading ? '—' : totalRoomsCount}</p>
+          <div className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] mt-1">{loading ? <Skeleton className="h-7 w-10" /> : totalRoomsCount}</div>
           <p className="text-[11px] text-[#64748B] mt-0.5">
             {rooms.filter((r) => r.operationalStatus === 'maintenance').length} in maintenance
           </p>
         </div>
         <div className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-4 shadow-xs">
           <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">Available Right Now</span>
-          <p className="text-2xl font-bold text-[#218C65] dark:text-[#48B987] mt-1">{loading ? '—' : availableNowCount}</p>
+          <div className="text-2xl font-bold text-[#218C65] dark:text-[#48B987] mt-1">{loading ? <Skeleton className="h-7 w-10" /> : availableNowCount}</div>
           <p className="text-[11px] text-[#64748B] mt-0.5">{occupiedNowCount} currently occupied</p>
         </div>
         <div className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-4 shadow-xs">
           <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">
             {user?.role === 'admin' ? 'Pending Approvals' : 'My Pending Requests'}
           </span>
-          <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{loading ? '—' : pendingRequestsCount}</p>
+          <div className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{loading ? <Skeleton className="h-7 w-10" /> : pendingRequestsCount}</div>
           <p className="text-[11px] text-[#64748B] mt-0.5">{approvedBookingsCount} approved active</p>
         </div>
         <div className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-4 shadow-xs">
           <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">Today&apos;s Bookings</span>
-          <p className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] mt-1">{loading ? '—' : todaysSchedule.length}</p>
+          <div className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] mt-1">{loading ? <Skeleton className="h-7 w-10" /> : todaysSchedule.length}</div>
           <p className="text-[11px] text-[#64748B] mt-0.5">{myUpcomingBookings.length} yours upcoming</p>
         </div>
       </section>
@@ -283,7 +284,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         {b.roomName || 'Campus Room'}
                       </span>
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                           b.status === 'Approved'
                             ? 'bg-[#EAF7EF] text-[#218C65]'
                             : 'bg-amber-50 text-amber-700'
@@ -334,7 +335,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     </p>
                   </div>
                   <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                       b.status === 'Approved' ? 'bg-[#EAF7EF] text-[#218C65]' : 'bg-amber-50 text-amber-700'
                     }`}
                   >
@@ -372,7 +373,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                       {b.roomName} • {b.creatorName}
                     </p>
                   </div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
                     {b.status}
                   </span>
                 </div>
@@ -413,7 +414,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold text-[#218C65] bg-[#EAF7EF] px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-[#218C65] bg-[#EAF7EF] px-2 py-0.5 rounded-full">
                       {room.roomType}
                     </span>
                     <span className="text-xs text-[#64748B] font-medium flex items-center gap-1">

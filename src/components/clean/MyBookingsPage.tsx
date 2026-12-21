@@ -104,7 +104,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-5 sm:space-y-6 max-w-5xl mx-auto">
       <div>
         <h1 className="text-2xl font-bold text-[#163C32] dark:text-[#EAF7EF] tracking-tight">My Bookings</h1>
         <p className="text-xs md:text-sm text-[#64748B] mt-0.5">
@@ -113,7 +113,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
       </div>
 
       {/* 6 Lifecycle Category Tabs */}
-      <div className="flex flex-wrap border border-[#E2EAE4] dark:border-[#1D453B] gap-1 bg-white dark:bg-[#132D26] p-1.5 rounded-xl shadow-xs">
+      <div role="tablist" aria-label="Booking status" className="flex overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-1.5 border-y sm:border border-[#E2EAE4] dark:border-[#1D453B] gap-1 bg-white dark:bg-[#132D26] py-1.5 sm:rounded-xl shadow-xs [scrollbar-width:none]">
         {[
           { id: 'upcoming' as const, label: 'Upcoming', count: tabData.upcoming.length },
           { id: 'pending' as const, label: 'Pending', count: tabData.pending.length },
@@ -126,8 +126,10 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
           return (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+              className={`shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                 isActive
                   ? 'bg-[#218C65] text-white shadow-xs'
                   : 'text-[#64748B] hover:text-[#163C32] hover:bg-[#EAF7EF]/50'
@@ -135,7 +137,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-1.5 rounded-full font-bold ${
+                className={`text-[11px] px-1.5 rounded-full font-bold ${
                   isActive ? 'bg-[#163C32] text-white' : 'bg-[#EAF7EF] text-[#218C65]'
                 }`}
               >
@@ -159,15 +161,15 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
           return (
             <div
               key={booking.id}
-              className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-bold text-[#163C32] dark:text-[#EAF7EF] text-base">{roomName}</h3>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusBadge(booking.status)}`}>
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusBadge(booking.status)}`}>
                     {booking.status}
                   </span>
-                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F3F7F4] text-[#64748B]">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F3F7F4] text-[#64748B]">
                     {booking.bookingType}
                   </span>
                 </div>
@@ -185,7 +187,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#64748B] pt-1">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5 text-[#218C65]" />
-                    {booking.date}
+                    {new Date(`${booking.date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
                   </span>
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-[#218C65]" />
@@ -208,6 +210,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
                   onClick={() => setDetailsBooking(booking)}
                   className="p-2 border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-[#64748B] hover:text-[#218C65] cursor-pointer"
                   title="View Details"
+                  aria-label="View Details"
                 >
                   <Eye className="w-4 h-4" />
                 </button>
@@ -219,6 +222,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
                     rel="noreferrer"
                     className="p-2 border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-[#64748B] hover:text-[#218C65]"
                     title="Add to Google Calendar"
+                    aria-label="Add to Google Calendar"
                   >
                     <ExternalLink className="w-4 h-4" />
                   </a>
@@ -229,6 +233,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
                     href={booking.icsDownloadUrl}
                     className="p-2 border border-[#E2EAE4] dark:border-[#1D453B] rounded-lg text-[#64748B] hover:text-[#218C65]"
                     title="Download .ics Calendar Invite"
+                    aria-label="Download .ics Calendar Invite"
                   >
                     <Download className="w-4 h-4" />
                   </a>
@@ -306,7 +311,7 @@ export const MyBookingsPage: React.FC<MyBookingsPageProps> = ({
           <div className="bg-white dark:bg-[#132D26] rounded-2xl border border-[#E2EAE4] dark:border-[#1D453B] max-w-md w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-start justify-between">
               <div>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusBadge(detailsBooking.status)}`}>
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${statusBadge(detailsBooking.status)}`}>
                   {detailsBooking.status}
                 </span>
                 <h3 className="text-base font-bold text-[#163C32] dark:text-[#EAF7EF] mt-1.5">

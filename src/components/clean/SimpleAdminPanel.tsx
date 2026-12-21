@@ -392,7 +392,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                       <td className="py-3 px-4">{b.attendeeCount}</td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded-full font-semibold text-[10px] ${
+                          className={`px-2 py-0.5 rounded-full font-semibold text-[11px] ${
                             b.status === 'Approved'
                               ? 'bg-[#EAF7EF] text-[#218C65]'
                               : b.status === 'Pending'
@@ -500,6 +500,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                         }}
                         className="p-1.5 text-[#218C65] hover:bg-[#EAF7EF] rounded-lg cursor-pointer inline-flex"
                         title="Edit room"
+                        aria-label="Edit room"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
@@ -507,6 +508,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                         onClick={() => handleDeleteRoom(room)}
                         className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer inline-flex"
                         title="Deactivate / Delete room"
+                        aria-label="Deactivate / Delete room"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -695,6 +697,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                     onChange={(e) => setLocalConfig({ ...localConfig, maxAdvanceDays: Number(e.target.value) })}
                     className="w-20 px-2 py-2 bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] rounded-xl"
                     title="Max advance days"
+                    aria-label="Max advance days"
                   />
                   <input
                     type="number"
@@ -702,6 +705,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                     onChange={(e) => setLocalConfig({ ...localConfig, minBookingMinutes: Number(e.target.value) })}
                     className="w-20 px-2 py-2 bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] rounded-xl"
                     title="Min duration (mins)"
+                    aria-label="Min duration (mins)"
                   />
                   <input
                     type="number"
@@ -709,6 +713,7 @@ export const SimpleAdminPanel: React.FC<SimpleAdminPanelProps> = ({
                     onChange={(e) => setLocalConfig({ ...localConfig, maxBookingMinutes: Number(e.target.value) })}
                     className="w-20 px-2 py-2 bg-[#F3F7F4] dark:bg-[#0C1E19] border border-[#E2EAE4] rounded-xl"
                     title="Max duration (mins)"
+                    aria-label="Max duration (mins)"
                   />
                 </div>
               </div>

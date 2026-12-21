@@ -43,11 +43,24 @@ async function getAuthHeaders(forceRefresh = false): Promise<Record<string, stri
   return headers;
 }
 
+const OFFLINE_MESSAGE = 'You appear to be offline. Check your internet connection and try again.';
+const NETWORK_MESSAGE = 'We couldn’t reach the server. Please try again in a moment.';
+
+/** fetch that turns low-level network failures into a friendly ApiError. */
+async function safeFetch(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    throw new ApiError(offline ? OFFLINE_MESSAGE : NETWORK_MESSAGE, 0, { code: 'NETWORK_ERROR' });
+  }
+}
+
 async function apiRequest<T>(path: string, options: RequestInit = {}, retryAuth = true): Promise<T> {
   const url = `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
   const authHeaders = await getAuthHeaders(false);
 
-  const response = await fetch(url, {
+  const response = await safeFetch(url, {
     ...options,
     headers: {
       ...authHeaders,
@@ -58,7 +71,7 @@ async function apiRequest<T>(path: string, options: RequestInit = {}, retryAuth 
   if (response.status === 401 && retryAuth && auth.currentUser) {
     // Refresh Firebase ID token once on expiry and retry
     const freshHeaders = await getAuthHeaders(true);
-    const retryRes = await fetch(url, {
+    const retryRes = await safeFetch(url, {
       ...options,
       headers: {
         ...freshHeaders,
@@ -77,8 +90,9 @@ async function parseJsonResponse<T>(response: Response, url: string): Promise<T>
 
   if (!contentType.includes('application/json')) {
     if (rawText.trim().startsWith('<!doctype') || rawText.trim().startsWith('<html')) {
+      console.error(`[api] ${url} returned HTML instead of JSON. Check serverless routing (vercel.json / api/v1.ts).`);
       throw new ApiError(
-        `API endpoint unreachable (${url} returned HTML instead of JSON). Verify backend serverless routing.`,
+        'The server is temporarily unavailable. Please try again shortly.',
         response.status || 502,
         { code: 'API_ROUTING_ERROR' }
       );
@@ -89,7 +103,7 @@ async function parseJsonResponse<T>(response: Response, url: string): Promise<T>
   try {
     data = rawText ? JSON.parse(rawText) : {};
   } catch {
-    throw new ApiError(`Invalid JSON response from server (${response.status})`, response.status || 500);
+    throw new ApiError('The server sent an unexpected response. Please try again.', response.status || 500);
   }
 
   if (!response.ok) {
@@ -100,8 +114,14 @@ async function parseJsonResponse<T>(response: Response, url: string): Promise<T>
         { code: data.code || 'BOOKING_CONFLICT', conflict: data }
       );
     }
+    const fallback =
+      response.status === 401
+        ? 'Your session has expired. Please sign in again.'
+        : response.status >= 500
+          ? 'Something went wrong on our side. Please try again.'
+          : `Request failed (${response.status})`;
     throw new ApiError(
-      data.message || data.error || `Request failed (${response.status})`,
+      data.message || fallback,
       response.status,
       { code: data.error, details: data.details }
     );
