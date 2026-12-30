@@ -2,7 +2,7 @@
 
 A full-stack university campus room discovery, scheduling, conflict-prevention, and approval management web application built for academic institutional workflows (configured for **IIT (BHU), Varanasi** campus use cases).
 
-> **Disclaimer:** This project is an independent software platform designed for campus room scheduling workflows. Sample room templates included for demonstration do **not** represent official IIT (BHU) administrative records, and this application is not officially endorsed or operated by IIT (BHU), Varanasi.
+> **Disclaimer:** This project is an independent software platform designed for campus room scheduling workflows. Sample room templates included for demonstration do **not** represent official IIT (BHU) administrative records, and this application is not officially operated by IIT (BHU), Varanasi.
 
 - **Live Deployment:** https://smart-room-schedular.vercel.app/
 - **Repository:** https://github.com/Srish-pathak/Smart-Room-Schedular
